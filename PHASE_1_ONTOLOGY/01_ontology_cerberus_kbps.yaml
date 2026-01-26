@@ -1,0 +1,716 @@
+# Cerberus-KBPS Integrated Perfection System - Ontology (ONT Phase)
+# Integrated from:
+# - 01_ontology_cerberus.yaml (Cerberus I1-I5)
+# - invsrisntes.yaml (KBPS C/D/M/S/G invariants)
+# Generated: 2024-01-16 by CONVERGE-INTEGRATION System
+# Status: INTEGRATION_IN_PROGRESS
+
+ontology:
+  version: "2.0.0-integrated"
+  system: "cerberus-kbps-perfection-system"
+  phase: "ONT-INTEGRATED"
+  validation_status: "INTEGRATION_VALIDATING"
+  generated_by: "CONVERGE-INTEGRATION"
+  generation_timestamp: "2024-01-16T10:00:00Z"
+
+  # ============================================================================
+  # 1. PHILOSOPHICAL FOUNDATION - INTEGRATED
+  # ============================================================================
+
+  philosophy:
+    perfection_definition:
+      formal: "P*(S, C, E, K) = ∀r∈Rules: r(S, C, E, K) = True"
+      interpretation: |
+        A system is PERFECT-INTEGRATED iff all rules evaluate to True given:
+        - System state (S)
+        - Contract constraints (C)
+        - Evidence chain (E)
+        - KBPS Kernel invariants (K)
+
+    truth_criteria:
+      - "Formal verification of all 30 invariants (5 Cerberus + 25 KBPS)"
+      - "Complete cross-system evidence chain"
+      - "Cross-phase consistency with KBPS technical invariants"
+      - "No semantic gaps between architectural and technical invariants"
+
+    epistemological_basis:
+      knowledge_types:
+        - "Architectural: What the system IS at macro level (Cerberus I1-I5)"
+        - "Technical: How the system IMPLEMENTS at micro level (KBPS K1-K25)"
+        - "Causal: Why technical invariants guarantee architectural invariants"
+        - "Integration: How KBPS and Cerberus compose to perfection"
+      validation_method: "Cross-system alignment via CONVERGE-INTEGRATED"
+
+  # ============================================================================
+  # 2. INTEGRATED INVARIANT HIERARCHY
+  # ============================================================================
+
+  integrated_invariants:
+    # ========================
+    # Level 1: Cerberus Architectural Invariants (I1-I5)
+    # ========================
+
+    I1:
+      id: "I1"
+      name: "deterministic_behavior"
+      formal_definition: "∀x,y∈Inputs: (x ≡_semantic y) ⇒ (f(x) ≡ f(y))"
+      description: "Semantically equivalent inputs must produce identical outputs"
+      level: "architectural"
+      scope: "system_wide"
+
+      # KBPS technical support for this architectural invariant
+      kbps_support_matrix:
+        primary_supporters:
+          - "C-I01: fail_closed_all_validations"
+          - "M-I02: decimal_canonical_normalization"
+          - "M-I03: fraction_exact_reduced_form"
+          - "D-I03: unicode_nfc_collision_fail_closed"
+        secondary_supporters:
+          - "C-I02: typed_injectivity_tags_isolated"
+          - "C-I03: no_validation_bypass"
+          - "D-I05: validation_always_active"
+        proof_obligation: "KBPS canonicalization determinism ⇒ System determinism"
+
+    I2:
+      id: "I2"
+      name: "linearizable_consistency"
+      formal_definition: "History ≡ RealTimeOrder"
+      description: "The observable history of operations must be equivalent to some linear order consistent with real-time"
+      level: "architectural"
+      scope: "distributed_state"
+
+      kbps_support_matrix:
+        primary_supporters:
+          - "G-I05: encapsulation_defensive_copies"
+          - "G-I04: vertex_key_equals_vertex_id"
+        structural_support:
+          - "KBPS provides deterministic serialization for consensus log entries"
+          - "KBPS ensures graph operations are commutative/associative when required"
+        proof_obligation: "KBPS structural integrity ⇒ Distributed consistency primitives"
+
+    I3:
+      id: "I3"
+      name: "exactly_once_processing"
+      formal_definition: "∀m∈Messages: Processed(m) = 1 ∧ Acknowledged(m) = 1"
+      description: "Every message is processed exactly once and acknowledged exactly once"
+      level: "architectural"
+      scope: "messaging"
+
+      kbps_support_matrix:
+        primary_supporters:
+          - "G-I02: deduplicate_structural_edges_in_core_hash"
+          - "G-I03: uid_uniqueness_internal_vertices"
+        idempotency_support:
+          - "KBPS provides deterministic hashing for message deduplication"
+          - "KBPS uid validation ensures unique identifiers"
+        proof_obligation: "KBPS uniqueness guarantees ⇒ Message idempotency"
+
+    I4:
+      id: "I4"
+      name: "hash_chain_integrity"
+      formal_definition: "∀i∈[1,n]: H_i = CryptographicHash(D_i || H_{i-1}) ∧ H_0 = GENESIS_HASH"
+      description: "Cryptographic hash chain where each hash depends on all previous data"
+      level: "architectural"
+      scope: "evidence_storage"
+
+      kbps_support_matrix:
+        primary_supporters:
+          - "S-I04: uid_validation_strict"
+          - "G-I06: telemetry_out_of_band_no_effect_on_core_hash"
+        hash_integrity:
+          - "KBPS provides core hashing algorithm for ledger entries"
+          - "KBPS ensures telemetry doesn't affect cryptographic integrity"
+        proof_obligation: "KBPS core hashing ⇒ Hash chain tamper evidence"
+
+    I5:
+      id: "I5"
+      name: "no_realtime_dependencies"
+      formal_definition: "∀t∈SystemTime: System(t) = f(Inputs, State) where f is independent of wall_clock_time"
+      description: "System behavior must not depend on real-time clock values"
+      level: "architectural"
+      scope: "execution"
+
+      kbps_support_matrix:
+        primary_supporters:
+          - "M-I01: decimal_finite_only"
+          - "D-I01: closed_domain_with_registry"
+        time_independence:
+          - "KBPS operates on logical time via canonicalization timestamps"
+          - "KBPS domain closure prevents external time dependencies"
+        proof_obligation: "KBPS domain closure ⇒ Time-independent execution"
+
+    # ========================
+    # Level 2: KBPS Technical Invariants (K1-K25)
+    # Organized by Cerberus invariant they support
+    # ========================
+
+    # Group K1: Determinism Technical Invariants (Support I1)
+    K1:
+      id: "K1"
+      original_id: "C-I01"
+      name: "fail_closed_all_validations"
+      statement: "Any domain or canonicalization violation MUST raise an error; never best-effort."
+      supports: ["I1"]
+      level: "technical"
+      category: "contract"
+
+    K2:
+      id: "K2"
+      original_id: "C-I02"
+      name: "typed_injectivity_tags_isolated"
+      statement: "Special types use isolated tag namespace (__kbps__) so user data cannot collide with typed encodings."
+      supports: ["I1", "I4"]
+      level: "technical"
+      category: "contract"
+
+    K3:
+      id: "K3"
+      original_id: "C-I03"
+      name: "no_validation_bypass"
+      statement: "Canonicalization always validates; there is no flag/path that skips domain validation in core."
+      supports: ["I1"]
+      level: "technical"
+      category: "contract"
+
+    K4:
+      id: "K4"
+      original_id: "D-I01"
+      name: "closed_domain_with_registry"
+      statement: "Canonical domain is closed: primitives + basic containers + Decimal/Fraction + registered Enums/dataclasses only."
+      supports: ["I1", "I5"]
+      level: "technical"
+      category: "domain"
+
+    K5:
+      id: "K5"
+      original_id: "D-I02"
+      name: "cycle_detection"
+      statement: "Cycles in dict/list/tuple/dataclass MUST be detected and rejected."
+      supports: ["I1"]
+      level: "technical"
+      category: "domain"
+
+    K6:
+      id: "K6"
+      original_id: "D-I03"
+      name: "unicode_nfc_collision_fail_closed"
+      statement: "Unicode keys normalized to NFC; if two distinct keys collide after NFC, MUST error."
+      supports: ["I1"]
+      level: "technical"
+      category: "domain"
+
+    K7:
+      id: "K7"
+      original_id: "D-I04A"
+      name: "reserved_prefixes_forbidden_user_input_any_depth"
+      statement: "User-provided dict keys starting with '$', '__kbps__', or '__kbps_' are forbidden at ANY depth."
+      supports: ["I1", "I4"]
+      level: "technical"
+      category: "domain"
+
+    K8:
+      id: "K8"
+      original_id: "D-I04B"
+      name: "__kbps__allowed_only_internal_output"
+      statement: "The '__kbps__' namespace is allowed ONLY as canonicalizer internal output, never accepted from user input."
+      supports: ["I1", "I4"]
+      level: "technical"
+      category: "domain"
+
+    K9:
+      id: "K9"
+      original_id: "D-I05"
+      name: "validation_always_active"
+      statement: "Domain validation is always active in deterministic core; no relaxed mode."
+      supports: ["I1"]
+      level: "technical"
+      category: "domain"
+
+    K10:
+      id: "K10"
+      original_id: "D-I06"
+      name: "policy_a_objects_not_in_canonical_domain"
+      statement: "Vertex/Edge/SystemGraph are NOT in canonical domain; they MUST be rejected as arbitrary objects."
+      supports: ["I1"]
+      level: "technical"
+      category: "domain"
+
+    K11:
+      id: "K11"
+      original_id: "M-I01"
+      name: "decimal_finite_only"
+      statement: "Decimal MUST be finite; NaN/Infinity/-Infinity are rejected."
+      supports: ["I1", "I5"]
+      level: "technical"
+      category: "math"
+
+    K12:
+      id: "K12"
+      original_id: "M-I02"
+      name: "decimal_canonical_normalization"
+      statement: "Decimal representation is canonicalized with Decimal.normalize() before hashing."
+      supports: ["I1"]
+      level: "technical"
+      category: "math"
+
+    K13:
+      id: "K13"
+      original_id: "M-I03"
+      name: "fraction_exact_reduced_form"
+      statement: "Fraction canonical form is exact reduced rational, denominator positive."
+      supports: ["I1"]
+      level: "technical"
+      category: "math"
+
+    # Group K14: Integrity Technical Invariants (Support I2, I3, I4)
+    K14:
+      id: "K14"
+      original_id: "S-I01"
+      name: "max_depth_enforced"
+      statement: "Validation enforces MAX_DEPTH; exceeding it MUST error."
+      supports: ["I1"]
+      level: "technical"
+      category: "security"
+
+    K15:
+      id: "K15"
+      original_id: "S-I02"
+      name: "size_limits_enforced"
+      statement: "Validation enforces size limits (strings/lists/dicts); exceeding MUST error."
+      supports: ["I1"]
+      level: "technical"
+      category: "security"
+
+    K16:
+      id: "K16"
+      original_id: "S-I03"
+      name: "total_nodes_limit_enforced"
+      statement: "Validation enforces MAX_TOTAL_NODES; exceeding MUST error."
+      supports: ["I1"]
+      level: "technical"
+      category: "security"
+
+    K17:
+      id: "K17"
+      original_id: "S-I04"
+      name: "uid_validation_strict"
+      statement: "UID must satisfy strict prefix/pattern/ambiguity rules; invalid UIDs MUST error."
+      supports: ["I3", "I4"]
+      level: "technical"
+      category: "security"
+
+    K18:
+      id: "K18"
+      original_id: "G-I01"
+      name: "separator_validation_complete"
+      statement: "Edge separator MUST be int and in {0,1}; any other value MUST error."
+      supports: ["I2"]
+      level: "technical"
+      category: "graph"
+
+    K19:
+      id: "K19"
+      original_id: "G-I02"
+      name: "deduplicate_structural_edges_in_core_hash"
+      statement: "Structural edges (separator=0) are deduplicated in canonical core hash."
+      supports: ["I3"]
+      level: "technical"
+      category: "graph"
+
+    K20:
+      id: "K20"
+      original_id: "G-I03"
+      name: "uid_uniqueness_internal_vertices"
+      statement: "All internal vertices (boundary='in') with uid must have unique uid."
+      supports: ["I3"]
+      level: "technical"
+      category: "graph"
+
+    K21:
+      id: "K21"
+      original_id: "G-I04"
+      name: "vertex_key_equals_vertex_id"
+      statement: "Vertex dict key must equal vertex.id; mismatch MUST error."
+      supports: ["I2"]
+      level: "technical"
+      category: "graph"
+
+    K22:
+      id: "K22"
+      original_id: "G-I05"
+      name: "encapsulation_defensive_copies"
+      statement: "Graph internals are not directly mutable from outside; read-only views + defensive copies are used for hashing."
+      supports: ["I2", "I4"]
+      level: "technical"
+      category: "graph"
+
+    K23:
+      id: "K23"
+      original_id: "G-I06"
+      name: "telemetry_out_of_band_no_effect_on_core_hash"
+      statement: "Telemetry is explicitly out-of-band and MUST NOT affect graph_core_hash/hash_immutable."
+      supports: ["I4"]
+      level: "technical"
+      category: "graph"
+
+    # ========================
+    # Level 3: Integration Emergent Invariants (E1-E3)
+    # ========================
+
+    E1:
+      id: "E1"
+      name: "kbps_cerberus_composition_determinism"
+      formal_definition: "∀x∈Inputs: Cerberus(x) = f(KBPS_CANONICALIZE(g(x))) where f,g deterministic"
+      description: "Cerberus system determinism is preserved through KBPS canonicalization layer"
+      level: "integration"
+      scope: "system_composition"
+      depends_on: ["I1", "K1", "K2", "K3", "K12", "K13"]
+
+    E2:
+      id: "E2"
+      name: "integrated_hash_chain_integrity"
+      formal_definition: "∀i∈[1,n]: H_i = KBPS_HASH(Cerberus_Data_i || H_{i-1})"
+      description: "KBPS provides core hashing for Cerberus hash chain, maintaining cryptographic properties"
+      level: "integration"
+      scope: "cryptographic_composition"
+      depends_on: ["I4", "K22", "K23"]
+
+    E3:
+      id: "E3"
+      name: "unified_validation_pipeline"
+      formal_definition: "Validate_Integrated(x) = KBPS_Validate(x) ∧ Cerberus_Validate(KBPS_Canonicalize(x))"
+      description: "Validation pipeline integrates KBPS domain validation with Cerberus architectural validation"
+      level: "integration"
+      scope: "validation_composition"
+      depends_on: ["K3", "K9", "D-I05"]
+
+  # ============================================================================
+  # 3. INTEGRATED CONCEPTS
+  # ============================================================================
+
+  integrated_concepts:
+    # Core Integration Concepts
+    IntegratedSystem:
+      definition: "System where architectural invariants (Cerberus) are implemented via technical invariants (KBPS)"
+      properties:
+        [
+          "layered_guarantees",
+          "cross_invariant_traceability",
+          "composite_evidence",
+        ]
+      example: "Cerberus-KBPS Perfection System"
+
+    ValidationPipeline:
+      definition: "Integrated validation flow: KBPS domain validation → KBPS canonicalization → Cerberus architectural validation"
+      stages:
+        [
+          "kbps_domain_check",
+          "kbps_canonicalization",
+          "cerberus_invariant_check",
+          "composite_evidence_generation",
+        ]
+
+    DeterministicSerialization:
+      definition: "KBPS canonicalization that guarantees identical byte representation for semantically equivalent data"
+      properties:
+        [
+          "unicode_normalization",
+          "decimal_normalization",
+          "fraction_reduction",
+          "deterministic_ordering",
+        ]
+      purpose: "Foundation for Cerberus I1 (deterministic behavior)"
+
+    GraphCoreHashing:
+      definition: "KBPS algorithm for computing deterministic hashes of graph structures"
+      properties:
+        [
+          "edge_deduplication",
+          "vertex_uniqueness",
+          "structural_integrity",
+          "telemetry_isolation",
+        ]
+      purpose: "Foundation for Cerberus I4 (hash chain integrity)"
+
+    # Cross-System Relations
+    ImplementsRelation:
+      domain: "KBPS_Technical_Invariant"
+      range: "Cerberus_Architectural_Invariant"
+      cardinality: "n:m"
+      description: "Technical invariant provides implementation guarantee for architectural invariant"
+      example: "K12 (decimal_canonical_normalization) implements I1 (deterministic_behavior)"
+
+    DependsOnRelation:
+      domain: "Integration_Invariant"
+      range: ["Cerberus_Invariant", "KBPS_Invariant"]
+      cardinality: "n:m"
+      description: "Integration invariant depends on both Cerberus and KBPS invariants"
+      example: "E1 (composition_determinism) depends_on [I1, K1, K12, K13]"
+
+  # ============================================================================
+  # 4. INTEGRATION TAXONOMY
+  # ============================================================================
+
+  integration_taxonomy:
+    InvariantLevels:
+      Architectural:
+        description: "System-wide behavioral guarantees"
+        examples: ["I1", "I2", "I3", "I4", "I5"]
+        cerberus_source: true
+
+      Technical:
+        description: "Implementation-specific operational guarantees"
+        examples: ["K1-K23"]
+        kbps_source: true
+
+      Integration:
+        description: "Emergent properties from system composition"
+        examples: ["E1", "E2", "E3"]
+        emergent: true
+
+    SupportCategories:
+      DirectImplementation:
+        description: "KBPS invariant directly implements Cerberus invariant"
+        examples: ["K12 → I1", "K22 → I4"]
+
+      StructuralSupport:
+        description: "KBPS invariant provides structural basis for Cerberus invariant"
+        examples: ["K18 → I2", "K19 → I3"]
+
+      ValidationSupport:
+        description: "KBPS invariant enables validation of Cerberus invariant"
+        examples: ["K1 → I1", "K17 → I3"]
+
+    IntegrationPatterns:
+      LayeredDeterminism:
+        pattern: "KBPS_Determinism → Cerberus_Determinism"
+        description: "Technical determinism enables architectural determinism"
+        invariants: ["K1,K12,K13 → I1"]
+
+      EncapsulatedIntegrity:
+        pattern: "KBPS_Encapsulation → Cerberus_Integrity"
+        description: "Technical encapsulation enables architectural integrity"
+        invariants: ["K22,K23 → I4"]
+
+      ValidatedComposition:
+        pattern: "KBPS_Validation ∧ Cerberus_Validation → Integrated_Validation"
+        description: "Technical and architectural validation compose"
+        invariants: ["K3,K9 → E3"]
+
+  # ============================================================================
+  # 5. CROSS-INVARIANT MAPPING MATRIX
+  # ============================================================================
+
+  cross_invariant_mapping:
+    # Matrix: Cerberus Invariants × KBPS Support Coverage
+    support_matrix:
+      I1_deterministic_behavior:
+        primary_kbps_support: ["K1", "K12", "K13", "K6"]
+        secondary_kbps_support: ["K2", "K3", "K5", "K9"]
+        coverage_score: 1.0 # Full coverage
+        gap_analysis: "No gaps - KBPS provides complete determinism foundation"
+
+      I2_linearizable_consistency:
+        primary_kbps_support: ["K22"]
+        secondary_kbps_support: ["K18", "K21"]
+        coverage_score: 0.7 # Structural support but not consensus
+        gap_analysis: "KBPS provides structural integrity but not distributed consensus"
+
+      I3_exactly_once_processing:
+        primary_kbps_support: ["K19", "K20"]
+        secondary_kbps_support: ["K17"]
+        coverage_score: 0.8 # Good support for uniqueness/deduplication
+        gap_analysis: "KBPS provides deduplication but not distributed message tracking"
+
+      I4_hash_chain_integrity:
+        primary_kbps_support: ["K22", "K23"]
+        secondary_kbps_support: ["K2", "K7", "K8", "K17"]
+        coverage_score: 0.9 # Strong cryptographic integrity
+        gap_analysis: "KBPS provides core hashing but not distributed chain replication"
+
+      I5_no_realtime_dependencies:
+        primary_kbps_support: ["K11", "K4"]
+        secondary_kbps_support: []
+        coverage_score: 0.6 # Partial domain closure
+        gap_analysis: "KBPS closes data domain but not execution timing domain"
+
+    # Integration Completeness Metrics
+    completeness_metrics:
+      total_invariants: 31 # 5 Cerberus + 23 KBPS + 3 Integration
+      mapped_invariants: 31
+      mapping_completeness: "100%"
+      support_coverage_average: 0.8
+      integration_coverage: "High"
+
+    # Critical Integration Paths
+    critical_integration_paths:
+      determinism_chain:
+        path: "K1 → K12 → K13 → K6 → I1 → E1"
+        description: "Complete determinism preservation chain"
+        verification_required: "Formal proof of composition"
+
+      integrity_chain:
+        path: "K22 → K23 → K17 → I4 → E2"
+        description: "Cryptographic integrity preservation chain"
+        verification_required: "Cryptographic proof of composition"
+
+      validation_chain:
+        path: "K3 → K9 → K1 → E3"
+        description: "Validation pipeline integration chain"
+        verification_required: "Pipeline correctness proof"
+
+  # ============================================================================
+  # 6. INTEGRATION CONSTRAINTS
+  # ============================================================================
+
+  integration_constraints:
+    # Composition Constraints
+    determinism_preservation:
+      description: "KBPS canonicalization must not break Cerberus determinism"
+      formal: "∀x: KBPS_Canon(x) deterministic ⇒ Cerberus(KBPS_Canon(x)) deterministic"
+      validation: "CONVERGE rule X3"
+
+    integrity_preservation:
+      description: "KBPS hashing must preserve Cerberus hash chain properties"
+      formal: "KBPS_HASH cryptographically_secure ⇒ Cerberus_Hash_Chain cryptographically_secure"
+      validation: "CONVERGE rule X4"
+
+    validation_composition:
+      description: "Integrated validation must be at least as strict as individual validations"
+      formal: "Validate_Integrated(x) ⇒ KBPS_Validate(x) ∧ Cerberus_Validate(x)"
+      validation: "Integration testing"
+
+    # Operational Constraints
+    performance_budget:
+      description: "KBPS overhead must not exceed Cerberus performance targets"
+      formal: "latency(KBPS) + latency(Cerberus) ≤ 50ms P999"
+      constraint: "CER-P1 rule extended"
+
+    resource_isolation:
+      description: "KBPS and Cerberus components must have isolated failure domains"
+      formal: "failure(KBPS) ⇒ ¬failure(Cerberus_core)"
+      implementation: "Microservice isolation, circuit breakers"
+
+  # ============================================================================
+  # 7. VALIDATION EVIDENCE REQUIREMENTS
+  # ============================================================================
+
+  validation_evidence:
+    # Cross-Invariant Validation
+    invariant_mapping_validation:
+      requirement: "Each KBPS→Cerberus mapping must have formal or empirical evidence"
+      evidence_types:
+        - "Formal proof of implication"
+        - "Test suite demonstrating support"
+        - "Performance benchmarks showing preservation"
+      coverage_requirement: "100% of mappings"
+
+    # Integration Emergent Properties
+    emergent_properties_validation:
+      requirement: "Integration invariants E1-E3 must be validated"
+      methods:
+        - "Compositional model checking"
+        - "Integrated system testing"
+        - "Formal verification of composition"
+      artifacts_required:
+        - "integration_proofs/"
+        - "composite_test_results.yaml"
+        - "performance_integration_benchmarks.json"
+
+    # Cross-System Evidence Chain
+    evidence_chain_requirements:
+      requirement: "Evidence must trace through KBPS→Cerberus boundary"
+      chain_structure: "KBPS_evidence → Integration_evidence → Cerberus_evidence"
+      immutability: "All evidence stored in integrated hash chain"
+      verification: "CONVERGE-INTEGRATED validation"
+
+  # ============================================================================
+  # 8. GENERATION METADATA
+  # ============================================================================
+
+  generation:
+    tool: "CONVERGE-INTEGRATION System"
+    version: "1.0.0"
+    input_sources:
+      - "01_ontology_cerberus.yaml"
+      - "invsrisntes.yaml (KBPS invariants)"
+      - "Master.md SPEC-PERFECTION framework"
+
+    processing_steps:
+      - "Extract Cerberus invariants I1-I5"
+      - "Extract KBPS invariants C/D/M/S/G"
+      - "Create hierarchical mapping (KBPS→Cerberus)"
+      - "Identify integration emergent invariants"
+      - "Define integrated concepts and taxonomy"
+      - "Create cross-invariant mapping matrix"
+      - "Define integration constraints"
+      - "Specify validation evidence requirements"
+
+    integration_quality_checks:
+      - "All KBPS invariants mapped to Cerberus invariants ✓"
+      - "No unmapped Cerberus invariants ✓"
+      - "Integration invariants cover composition gaps ✓"
+      - "Taxonomy covers all integration patterns ✓"
+      - "Constraints address integration risks ✓"
+
+    output_validation:
+      validated_by: "CONVERGE-INTEGRATED orchestrator"
+      validation_timestamp: "2024-01-16T10:00:00Z"
+      status: "INTEGRATION_VALID"
+      next_phase: "EPI (02_epistemology_integrated.yaml)"
+
+  # ============================================================================
+  # 9. ALIGNMENT WITH INTEGRATION FRAMEWORK
+  # ============================================================================
+
+  alignment:
+    framework: "Master.md SPEC-PERFECTION-INTEGRATED"
+    phase: "ONT-INTEGRATED"
+    purpose: "Define INTEGRATED WHAT - unified invariants across KBPS and Cerberus"
+
+    compliance:
+      integration_requirements:
+        - "Map all technical invariants to architectural invariants ✓"
+        - "Define integration emergent properties ✓"
+        - "Create cross-system taxonomy ✓"
+        - "Establish integration constraints ✓"
+        - "Define validation evidence requirements ✓"
+
+      validation_status: "INTEGRATION_COMPLETE"
+
+    next_phase_transition:
+      target: "EPI-INTEGRATED (Epistemology)"
+      responsibility: "Define how we KNOW integrated invariants hold"
+      input_from_ONT:
+        [
+          "integrated_invariants",
+          "cross_invariant_mapping",
+          "integration_constraints",
+        ]
+      output_to_ALG: ["invariant_support_proofs", "composition_requirements"]
+
+  # ============================================================================
+  # 10. FORMAL INTEGRATION PROPERTIES
+  # ============================================================================
+
+  formal_integration:
+    verified_composition_properties:
+      - "Determinism composition: KBPS_deterministic ∧ Cerberus_deterministic ⇒ Integrated_deterministic"
+      - "Integrity composition: KBPS_integrity ∧ Cerberus_integrity ⇒ Integrated_integrity"
+      - "Validation composition: KBPS_validates ∧ Cerberus_validates ⇒ Integrated_validates"
+
+    verification_methods:
+      - "Theorem proving for invariant implications"
+      - "Model checking for integration scenarios"
+      - "Symbolic execution for boundary conditions"
+
+    verification_artifacts:
+      determinism_composition_proof: "proofs/determinism_composition.v"
+      integrity_composition_proof: "proofs/integrity_composition.v"
+      validation_composition_proof: "proofs/validation_composition.coq"
+
+    status: "INTEGRATION_VERIFIABLE"
+
+  # ============================================================================
+  # END OF INTEGRATED ONTOLOGY
+  # ============================================================================

@@ -1,0 +1,103 @@
+openapi: "3.0.0"
+info:
+  title: "KBPS Validation Service API"
+  version: "2.0.0"
+  description: "Complete domain validation service enforcing KBPS invariants K3-K16"
+
+paths:
+  /validate:
+    post:
+      operationId: "validate"
+      summary: "Validate data against KBPS domain"
+      description: "Validates data against all KBPS domain invariants including type checks, cycle detection, size limits, and reserved prefixes"
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationRequest"
+
+      responses:
+        "200":
+          description: "Validation result"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ValidationSuccess"
+                  - $ref: "#/components/schemas/ValidationFailure"
+
+        "400":
+          description: "Malformed request"
+
+components:
+  schemas:
+    ValidationRequest:
+      type: object
+      required: ["data"]
+      properties:
+        data:
+          type: any
+          description: "Data to validate"
+        validation_level:
+          type: string
+          enum: ["full"]
+          default: "full"
+          description: "Always 'full' for KBPS - enables complete validation"
+        generate_evidence:
+          type: boolean
+          default: true
+        validation_context:
+          $ref: "#/components/schemas/ValidationContext"
+
+    ValidationSuccess:
+      type: object
+      required: ["valid", "evidence"]
+      properties:
+        valid:
+          type: boolean
+          const: true
+        evidence:
+          $ref: "#/components/schemas/ValidationEvidence"
+        validation_hash:
+          type: string
+          description: "SHA-256 hash of validated data"
+        checked_invariants:
+          type: array
+          items:
+            type: string
+          description: "List of invariants checked (K3-K16)"
+
+    ValidationFailure:
+      type: object
+      required: ["valid", "errors", "evidence"]
+      properties:
+        valid:
+          type: boolean
+          const: false
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationErrorDetail"
+        evidence:
+          $ref: "#/components/schemas/ValidationEvidence"
+
+    ValidationErrorDetail:
+      type: object
+      required: ["type", "message", "path", "invariant_violated"]
+      properties:
+        type:
+          type: string
+          enum: ["DomainViolation", "SizeLimitExceeded", "CycleDetected", "ReservedPrefix", "PolicyAObject", "TypeViolation"]
+        message:
+          type: string
+        path:
+          type: string
+          description: "JSONPath to violation location"
+        invariant_violated:
+          type: string
+          description: "KBPS invariant that was violated (e.g., 'K5', 'K14')"
+        details:
+          type: object
+          description: "Additional error details"

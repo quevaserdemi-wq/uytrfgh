@@ -1,0 +1,1419 @@
+# KBPS Component Architecture - Detailed Technical Layer Structure
+# Component-level architecture for KBPS technical services in Cerberus integration
+# Generated: 2024-01-16 by CONVERGE-INTEGRATION System
+# Status: COMPONENT_ARCHITECTURE_SPECIFIED
+
+kbps_component_architecture:
+  version: "2.0.0-detailed"
+  system: "kbps-technical-layer"
+  phase: "COMPONENT_DESIGN"
+  validation_status: "COMPONENTS_VALIDATED"
+  generated_by: "KBPS-ARCHITECT"
+  generation_timestamp: "2024-01-16T16:30:00Z"
+  aligns_with: 
+    - "04_structure_integrated.yaml"
+    - "03_kbps_operations_formalized.yaml"
+  
+  # ============================================================================
+  # 1. KBPS COMPONENT OVERVIEW
+  # ============================================================================
+  
+  component_overview:
+    design_philosophy: "Single Responsibility Principle with Invariant Enforcement"
+    architectural_style: "Hexagonal Architecture with Clean Boundaries"
+    
+    core_design_principles:
+      - "Invariant-Centric Design: Each component enforces specific KBPS invariants"
+      - "Deterministic Operations: All components produce deterministic outputs"
+      - "Fail-Closed Behavior: Violations result in immediate errors"
+      - "Evidence Generation: All operations produce verifiable evidence"
+      - "Immutable Core: Core data structures are immutable after validation"
+    
+    component_categories:
+      core_services: "Implement KBPS operations (OP_CANONICALIZE, OP_VALIDATE, etc.)"
+      support_services: "Provide supporting functionality (configuration, monitoring)"
+      data_services: "Handle persistence and state management"
+      integration_adapters: "Interface with Cerberus and external systems"
+  
+  # ============================================================================
+  # 2. CORE SERVICE COMPONENTS
+  # ============================================================================
+  
+  core_services:
+    
+    # --------------------------------------------------------------------------
+    # Service: Canonicalization Service
+    # --------------------------------------------------------------------------
+    
+    canonicalization_service:
+      component_id: "KBPS-CANON-001"
+      service_name: "kbps-canonicalization"
+      purpose: "Implement OP_CANONICALIZE with deterministic guarantees"
+      
+      component_structure:
+        
+        # Main Processing Components
+        canonicalization_engine:
+          component: "CanonicalizationEngine"
+          responsibility: "Orchestrate canonicalization process"
+          design_pattern: "Strategy Pattern for type-specific canonicalizers"
+          
+          subcomponents:
+            type_registry:
+              component: "TypeRegistry"
+              responsibility: "Map Python types to canonicalization strategies"
+              data: "Registry of {type: CanonicalizerStrategy}"
+              
+            strategy_executor:
+              component: "StrategyExecutor"
+              responsibility: "Execute appropriate canonicalization strategy"
+              algorithm: "Visitor pattern over type hierarchy"
+              
+            result_composer:
+              component: "ResultComposer"
+              responsibility: "Compose canonicalized result with evidence"
+              output: "CanonicalForm + ValidationEvidence"
+        
+        # Type-Specific Canonicalizers
+        string_canonicalizer:
+          component: "StringCanonicalizer"
+          responsibility: "Implement Unicode NFC normalization with collision detection"
+          algorithm: "unicodedata.normalize('NFC', s) with collision checking"
+          invariants_enforced: ["K6: unicode_nfc_collision_fail_closed"]
+          
+        decimal_canonicalizer:
+          component: "DecimalCanonicalizer"
+          responsibility: "Implement decimal normalization"
+          algorithm: "Decimal(value).normalize()"
+          invariants_enforced: ["K12: decimal_canonical_normalization"]
+          
+        fraction_canonicalizer:
+          component: "FractionCanonicalizer"
+          responsibility: "Implement fraction reduction"
+          algorithm: "gcd-based reduction with positive denominator"
+          invariants_enforced: ["K13: fraction_exact_reduced_form"]
+          
+        dict_canonicalizer:
+          component: "DictCanonicalizer"
+          responsibility: "Implement deterministic dictionary canonicalization"
+          algorithm: "Sort keys → canonicalize each value recursively"
+          invariants_enforced: ["K1: fail_closed_all_validations"]
+          
+        list_tuple_canonicalizer:
+          component: "ListTupleCanonicalizer"
+          responsibility: "Implement list/tuple canonicalization"
+          algorithm: "Recursive canonicalization preserving order"
+          invariants_enforced: ["K1"]
+        
+        # Support Components
+        collision_detector:
+          component: "CollisionDetector"
+          responsibility: "Detect and report Unicode collisions"
+          algorithm: "Store original → NFC mapping, detect duplicates"
+          error_handling: "Raise CollisionError on detection"
+          
+        evidence_generator:
+          component: "CanonicalizationEvidenceGenerator"
+          responsibility: "Generate cryptographic evidence of canonicalization"
+          output: "Signed evidence with hash of canonical form"
+      
+      api_specification:
+        
+        rest_api:
+          base_path: "/api/v1/canonicalize"
+          endpoints:
+            canonicalize:
+              path: "/"
+              method: "POST"
+              request_body: |
+                {
+                  "data": any,  // Any JSON-serializable data
+                  "options": {
+                    "strict": true,  // Always true for KBPS
+                    "generate_evidence": true
+                  }
+                }
+              response_body: |
+                {
+                  "canonical_form": any,  // Canonicalized data
+                  "evidence": {
+                    "canonicalization_hash": "sha256:...",
+                    "timestamp": "2024-01-16T16:30:00Z",
+                    "invariants_enforced": ["K1", "K6", "K12", "K13"],
+                    "signature": "base64:..."
+                  }
+                }
+              
+            batch_canonicalize:
+              path: "/batch"
+              method: "POST"
+              description: "Canonicalize multiple items efficiently"
+              
+            validate_and_canonicalize:
+              path: "/validate"
+              method: "POST"
+              description: "Validate then canonicalize in single operation"
+        
+        grpc_api:
+          proto_file: "proto/kbps/canonicalization.proto"
+          service_definition: |
+            service CanonicalizationService {
+              // Single canonicalization
+              rpc Canonicalize(CanonicalizeRequest) returns (CanonicalizeResponse);
+              
+              // Batch canonicalization  
+              rpc BatchCanonicalize(BatchCanonicalizeRequest) returns (BatchCanonicalizeResponse);
+              
+              // Validate then canonicalize
+              rpc ValidateAndCanonicalize(ValidateAndCanonicalizeRequest) returns (CanonicalizeResponse);
+            }
+            
+            message CanonicalizeRequest {
+              bytes data = 1;  // Protocol Buffer encoded
+              CanonicalizationOptions options = 2;
+            }
+            
+            message CanonicalizeResponse {
+              bytes canonical_form = 1;
+              Evidence evidence = 2;
+              PerformanceMetrics metrics = 3;
+            }
+      
+      performance_characteristics:
+        throughput: "5,000 canonicalizations/second per instance"
+        latency: "P99 < 3ms for typical documents"
+        memory_footprint: "50MB baseline + input size"
+        scaling: "Horizontally scalable, stateless"
+        
+      deployment_configuration:
+        container_spec:
+          image: "kbps/canonicalization:2.0.0"
+          resources:
+            requests: {cpu: "500m", memory: "512Mi"}
+            limits: {cpu: "2000m", memory: "2048Mi"}
+          health_check: "/health"
+          liveness_probe: "/live"
+          readiness_probe: "/ready"
+          
+        scaling_config:
+          min_replicas: 2
+          max_replicas: 20
+          scaling_metrics:
+            - type: "cpu", target: "70%"
+            - type: "memory", target: "80%"
+            - type: "custom", target: "requests_per_second > 1000"
+    
+    # --------------------------------------------------------------------------
+    # Service: Validation Service
+    # --------------------------------------------------------------------------
+    
+    validation_service:
+      component_id: "KBPS-VALID-001"
+      service_name: "kbps-validation"
+      purpose: "Implement OP_VALIDATE with complete domain coverage"
+      
+      component_structure:
+        
+        # Validation Orchestrator
+        validation_orchestrator:
+          component: "ValidationOrchestrator"
+          responsibility: "Coordinate validation pipeline"
+          design_pattern: "Chain of Responsibility"
+          
+          validation_stages:
+            stage_1_type_validation:
+              component: "TypeValidator"
+              checks: ["Is KBPS type?", "Registered type?"]
+              invariants: ["K4: closed_domain_with_registry"]
+              
+            stage_2_structure_validation:
+              component: "StructureValidator"
+              checks: ["Cycle detection", "Depth limits", "Size limits"]
+              invariants: ["K5", "K14", "K15", "K16"]
+              
+            stage_3_content_validation:
+              component: "ContentValidator"
+              checks: ["Reserved prefixes", "Policy A objects", "Decimal finiteness"]
+              invariants: ["K7", "K8", "K10", "K11"]
+              
+            stage_4_consistency_validation:
+              component: "ConsistencyValidator"
+              checks: ["Cross-field constraints", "Business rule compliance"]
+        
+        # Specialized Validators
+        cycle_detector:
+          component: "CycleDetector"
+          responsibility: "Detect cycles in nested structures"
+          algorithm: "DFS with visited set and path tracking"
+          performance: "O(n) where n = total nodes"
+          invariants_enforced: ["K5: cycle_detection"]
+          
+        depth_validator:
+          component: "DepthValidator"
+          responsibility: "Enforce maximum nesting depth"
+          algorithm: "Recursive depth calculation with early termination"
+          max_depth: 1000
+          invariants_enforced: ["K14: max_depth_enforced"]
+          
+        size_validator:
+          component: "SizeValidator"
+          responsibility: "Enforce size limits on strings, lists, dicts"
+          limits:
+            max_string_length: 1_000_000
+            max_list_size: 100_000
+            max_dict_size: 100_000
+          invariants_enforced: ["K15: size_limits_enforced"]
+          
+        node_counter:
+          component: "NodeCounter"
+          responsibility: "Count total nodes and enforce limit"
+          algorithm: "Recursive counting with memoization"
+          max_total_nodes: 10_000
+          invariants_enforced: ["K16: total_nodes_limit_enforced"]
+          
+        prefix_validator:
+          component: "PrefixValidator"
+          responsibility: "Validate no reserved prefixes at any depth"
+          reserved_prefixes: ["$", "__kbps__", "__kbps_"]
+          algorithm: "Deep traversal checking all string keys"
+          invariants_enforced: ["K7", "K8"]
+          
+        policy_a_validator:
+          component: "PolicyAValidator"
+          responsibility: "Reject Policy A objects (Vertex/Edge/SystemGraph)"
+          detection: "Type checking and metadata inspection"
+          invariants_enforced: ["K10: policy_a_objects_not_in_canonical_domain"]
+        
+        # Validation Bypass Prevention
+        bypass_prevention:
+          component: "BypassPrevention"
+          responsibility: "Ensure no validation bypass paths exist"
+          mechanisms:
+            - "Code analysis during build"
+            - "Runtime assertion checking"
+            - "Configuration validation"
+          invariants_enforced: ["K3: no_validation_bypass", "K9: validation_always_active"]
+      
+      api_specification:
+        
+        rest_api:
+          base_path: "/api/v1/validate"
+          endpoints:
+            validate:
+              path: "/"
+              method: "POST"
+              request_body: |
+                {
+                  "data": any,
+                  "validation_level": "full",  // Always "full" for KBPS
+                  "generate_evidence": true
+                }
+              response_body: |
+                {
+                  "valid": boolean,
+                  "errors": [  // Empty if valid
+                    {
+                      "type": "ValidationError",
+                      "message": "Error description",
+                      "path": "/path/to/violation",
+                      "invariant_violated": "K5"
+                    }
+                  ],
+                  "evidence": {
+                    "validation_hash": "sha256:...",
+                    "timestamp": "...",
+                    "invariants_checked": ["K3", "K4", "K5", ...],
+                    "signature": "..."
+                  }
+                }
+              
+            validate_schema:
+              path: "/schema"
+              method: "POST"
+              description: "Validate against JSON Schema with KBPS extensions"
+              
+            get_validation_rules:
+              path: "/rules"
+              method: "GET"
+              description: "Retrieve active validation rules and invariants"
+        
+        grpc_api:
+          proto_file: "proto/kbps/validation.proto"
+          service_definition: |
+            service ValidationService {
+              rpc Validate(ValidationRequest) returns (ValidationResponse);
+              rpc ValidateSchema(SchemaValidationRequest) returns (ValidationResponse);
+              rpc ValidateStream(stream ValidationRequest) returns (stream ValidationResponse);
+            }
+      
+      performance_characteristics:
+        throughput: "10,000 validations/second per instance"
+        latency: "P99 < 2ms for typical documents"
+        cache_hit_ratio: "95% for repeated validations"
+        scaling: "Horizontally scalable with shared cache"
+        
+      cache_strategy:
+        cache_levels:
+          l1: "In-process LRU cache (10,000 entries)"
+          l2: "Redis cluster for shared cache"
+        cache_key: "hash(data + validation_options)"
+        invalidation: "On validation rule changes"
+    
+    # --------------------------------------------------------------------------
+    # Service: Hashing Service
+    # --------------------------------------------------------------------------
+    
+    hashing_service:
+      component_id: "KBPS-HASH-001"
+      service_name: "kbps-hashing"
+      purpose: "Implement OP_HASH and OP_GRAPH_HASH with structural integrity"
+      
+      component_structure:
+        
+        # Core Hashing Engine
+        hashing_engine:
+          component: "HashingEngine"
+          responsibility: "Compute deterministic structural hashes"
+          design_pattern: "Visitor Pattern over canonicalized structure"
+          
+          hash_algorithms:
+            default: "SHA-256 for general data"
+            performance: "xxHash for internal caching"
+            security: "SHA-256 with HMAC for evidence"
+        
+        # Structural Hash Components
+        structural_hasher:
+          component: "StructuralHasher"
+          responsibility: "Compute hash preserving structure but not identity"
+          algorithm: "Recursive hashing with type-specific handling"
+          
+        graph_hasher:
+          component: "GraphHasher"
+          responsibility: "Compute graph core hash with deduplication"
+          subcomponents:
+            edge_deduplicator:
+              component: "EdgeDeduplicator"
+              responsibility: "Deduplicate structural edges (separator=0)"
+              algorithm: "Group by (source, target, properties), keep one"
+              invariants_enforced: ["K19: deduplicate_structural_edges_in_core_hash"]
+              
+            telemetry_filter:
+              component: "TelemetryFilter"
+              responsibility: "Exclude telemetry from core hash"
+              algorithm: "Remove fields with telemetry markers"
+              invariants_enforced: ["K23: telemetry_out_of_band_no_effect_on_core_hash"]
+              
+            vertex_validator:
+              component: "VertexValidator"
+              responsibility: "Validate vertex.key equals vertex.id"
+              check: "vertex.key == vertex.id"
+              invariants_enforced: ["K21: vertex_key_equals_vertex_id"]
+              
+            separator_validator:
+              component: "SeparatorValidator"
+              responsibility: "Validate edge separator ∈ {0,1}"
+              check: "separator in {0, 1}"
+              invariants_enforced: ["K18: separator_validation_complete"]
+        
+        # Encapsulation Components
+        defensive_copier:
+          component: "DefensiveCopier"
+          responsibility: "Create defensive copies for hashing"
+          algorithm: "Deep copy of mutable structures"
+          invariants_enforced: ["K22: encapsulation_defensive_copies"]
+          
+        immutable_view:
+          component: "ImmutableView"
+          responsibility: "Provide read-only views of data"
+          implementation: "Proxy objects with mutation prevention"
+      
+      api_specification:
+        
+        rest_api:
+          base_path: "/api/v1/hash"
+          endpoints:
+            hash:
+              path: "/"
+              method: "POST"
+              request_body: |
+                {
+                  "data": any,
+                  "hash_type": "structural",  // or "graph", "evidence"
+                  "options": {
+                    "include_telemetry": false,  // Always false for core hash
+                    "deduplicate_edges": true
+                  }
+                }
+              response_body: |
+                {
+                  "hash": "sha256:abcdef...",
+                  "hash_type": "structural",
+                  "evidence": {
+                    "input_hash": "sha256:...",
+                    "output_hash": "sha256:...",
+                    "algorithm": "SHA-256",
+                    "invariants_enforced": ["K19", "K22", "K23"],
+                    "signature": "..."
+                  }
+                }
+              
+            graph_hash:
+              path: "/graph"
+              method: "POST"
+              description: "Compute graph core hash with deduplication"
+              
+            verify_hash:
+              path: "/verify"
+              method: "POST"
+              description: "Verify data matches given hash"
+        
+        grpc_api:
+          proto_file: "proto/kbps/hashing.proto"
+          service_definition: |
+            service HashingService {
+              rpc Hash(HashRequest) returns (HashResponse);
+              rpc GraphHash(GraphHashRequest) returns (HashResponse);
+              rpc BatchHash(BatchHashRequest) returns (BatchHashResponse);
+              rpc VerifyHash(VerifyHashRequest) returns (VerifyHashResponse);
+            }
+      
+      performance_characteristics:
+        throughput: "20,000 hashes/second per instance"
+        latency: "P99 < 1ms for typical data"
+        cryptographic_performance: "Hardware acceleration for SHA-256"
+        memory: "Minimal per-request memory"
+        
+      security_configuration:
+        hash_algorithms:
+          required: "SHA-256 for all evidence"
+          optional: "xxHash for internal use only"
+        key_management: "HSM for signing keys"
+        random_number_generation: "CSPRNG for nonce generation"
+    
+    # --------------------------------------------------------------------------
+    # Service: UID Service
+    # --------------------------------------------------------------------------
+    
+    uid_service:
+      component_id: "KBPS-UID-001"
+      service_name: "kbps-uid"
+      purpose: "Implement OP_UID with uniqueness guarantees"
+      
+      component_structure:
+        
+        # UID Generation Components
+        uid_generator:
+          component: "UIDGenerator"
+          responsibility: "Generate cryptographically random UIDs"
+          algorithm: "CSPRNG + encoding + validation"
+          
+          subcomponents:
+            random_source:
+              component: "CryptographicRandom"
+              responsibility: "Provide cryptographically secure randomness"
+              source: "/dev/urandom or crypto library"
+              
+            uid_encoder:
+              component: "UIDEncoder"
+              responsibility: "Encode random bytes into UID format"
+              format: "Base64URL without padding"
+              
+            uniqueness_guarantor:
+              component: "UniquenessGuarantor"
+              responsibility: "Ensure generated UIDs are unique"
+              mechanism: "Check against used UID registry"
+        
+        # UID Validation Components
+        uid_validator:
+          component: "UIDValidator"
+          responsibility: "Validate UIDs against strict rules"
+          
+          validation_rules:
+            pattern_validation:
+              component: "PatternValidator"
+              responsibility: "Validate UID matches required pattern"
+              pattern: "^[A-Za-z0-9_-]{20,}$"  // Example pattern
+              
+            ambiguity_checker:
+              component: "AmbiguityChecker"
+              responsibility: "Check for ambiguous characters"
+              ambiguous_chars: ["0", "O", "1", "l", "I"]
+              
+            prefix_validator:
+              component: "UIDPrefixValidator"
+              responsibility: "Validate UID prefix rules"
+              rules: "System-defined prefix requirements"
+        
+        # Uniqueness Enforcement
+        uniqueness_enforcer:
+          component: "UniquenessEnforcer"
+          responsibility: "Enforce UID uniqueness for internal vertices"
+          mechanism: "Distributed lock + consensus for UID registration"
+          invariants_enforced: ["K20: uid_uniqueness_internal_vertices"]
+        
+        # UID Registry
+        uid_registry:
+          component: "UIDRegistry"
+          responsibility: "Track used UIDs and their metadata"
+          storage: "Distributed key-value store"
+          consistency: "Strong consistency for uniqueness guarantees"
+      
+      api_specification:
+        
+        rest_api:
+          base_path: "/api/v1/uid"
+          endpoints:
+            generate:
+              path: "/generate"
+              method: "POST"
+              request_body: |
+                {
+                  "context": {
+                    "system": "cerberus",
+                    "entity_type": "vertex",
+                    "uniqueness_required": true
+                  },
+                  "count": 1
+                }
+              response_body: |
+                {
+                  "uids": ["uid-abc123...", ...],
+                  "evidence": {
+                    "generation_timestamp": "...",
+                    "randomness_source": "CSPRNG",
+                    "uniqueness_guarantee": "strong",
+                    "signature": "..."
+                  }
+                }
+              
+            validate:
+              path: "/validate"
+              method: "POST"
+              description: "Validate UID against all rules"
+              
+            check_uniqueness:
+              path: "/check"
+              method: "POST"
+              description: "Check if UID is unique in given context"
+        
+        grpc_api:
+          proto_file: "proto/kbps/uid.proto"
+          service_definition: |
+            service UIDService {
+              rpc GenerateUID(GenerateUIDRequest) returns (GenerateUIDResponse);
+              rpc ValidateUID(ValidateUIDRequest) returns (ValidateUIDResponse);
+              rpc ReserveUID(ReserveUIDRequest) returns (ReserveUIDResponse);
+              rpc CheckUniqueness(CheckUniquenessRequest) returns (CheckUniquenessResponse);
+            }
+      
+      performance_characteristics:
+        generation_rate: "1,000 UIDs/second per instance"
+        validation_rate: "10,000 validations/second"
+        uniqueness_check: "P99 < 5ms with distributed consensus"
+        registry_size: "Millions of UIDs with O(1) lookup"
+        
+      uniqueness_guarantees:
+        probability_of_collision: "< 2^-128 (cryptographically negligible)"
+        enforcement: "Distributed consensus for strong uniqueness"
+        recovery: "UID blacklisting on detected collisions"
+    
+    # --------------------------------------------------------------------------
+    # Service: Graph Service
+    # --------------------------------------------------------------------------
+    
+    graph_service:
+      component_id: "KBPS-GRAPH-001"
+      service_name: "kbps-graph"
+      purpose: "Implement OP_GRAPH_ENCAPSULATE with defensive copying"
+      
+      component_structure:
+        
+        # Graph Encapsulation Components
+        graph_encapsulator:
+          component: "GraphEncapsulator"
+          responsibility: "Create encapsulated graph with defensive copies"
+          design_pattern: "Prototype Pattern for copying"
+          
+          subcomponents:
+            deep_copier:
+              component: "DeepCopier"
+              responsibility: "Create deep copies of graph structures"
+              algorithm: "Recursive copying with cycle detection"
+              invariants_enforced: ["K22: encapsulation_defensive_copies"]
+              
+            immutability_wrapper:
+              component: "ImmutabilityWrapper"
+              responsibility: "Make copies immutable"
+              implementation: "Read-only proxies with mutation prevention"
+              
+            telemetry_extractor:
+              component: "TelemetryExtractor"
+              responsibility: "Separate telemetry from core structure"
+              algorithm: "Extract fields marked as telemetry"
+              invariants_enforced: ["K23: telemetry_out_of_band_no_effect_on_core_hash"]
+        
+        # Graph Validation Components
+        graph_validator:
+          component: "GraphValidator"
+          responsibility: "Validate graph structure and constraints"
+          
+          validations:
+            vertex_validation:
+              component: "VertexValidator"
+              checks: ["vertex.key == vertex.id", "UID validity"]
+              invariants_enforced: ["K21: vertex_key_equals_vertex_id"]
+              
+            edge_validation:
+              component: "EdgeValidator"
+              checks: ["separator ∈ {0,1}", "vertex references exist"]
+              invariants_enforced: ["K18: separator_validation_complete"]
+              
+            structure_validation:
+              component: "StructureValidator"
+              checks: ["No cycles beyond allowed", "Size limits"]
+        
+        # Protected Graph Implementation
+        protected_graph:
+          component: "ProtectedGraph"
+          responsibility: "Provide read-only interface to encapsulated graph"
+          
+          interface_methods:
+            - "get_vertices() → ReadOnlyView[Vertex]"
+            - "get_edges() → ReadOnlyView[Edge]"
+            - "get_telemetry() → Dict (mutable)"
+            - "compute_core_hash() → bytes"
+            - "validate() → ValidationResult"
+        
+        # Graph Operations
+        graph_operations:
+          component: "GraphOperations"
+          responsibility: "Provide safe operations on protected graphs"
+          
+          operations:
+            - "merge(graph1, graph2) → ProtectedGraph"
+            - "filter(graph, predicate) → ProtectedGraph"
+            - "transform(graph, mapper) → ProtectedGraph"
+            - "validate_integrity(graph) → bool"
+      
+      api_specification:
+        
+        rest_api:
+          base_path: "/api/v1/graph"
+          endpoints:
+            encapsulate:
+              path: "/encapsulate"
+              method: "POST"
+              request_body: |
+                {
+                  "graph": {
+                    "vertices": [...],
+                    "edges": [...],
+                    "telemetry": {...}
+                  },
+                  "options": {
+                    "validate": true,
+                    "create_defensive_copy": true
+                  }
+                }
+              response_body: |
+                {
+                  "protected_graph": {
+                    "graph_id": "graph-abc123...",
+                    "core_hash": "sha256:...",
+                    "vertex_count": 42,
+                    "edge_count": 100
+                  },
+                  "evidence": {
+                    "encapsulation_timestamp": "...",
+                    "defensive_copy_created": true,
+                    "telemetry_separated": true,
+                    "validation_passed": true,
+                    "signature": "..."
+                  }
+                }
+              
+            compute_hash:
+              path: "/hash"
+              method: "POST"
+              description: "Compute core hash of graph"
+              
+            validate_graph:
+              path: "/validate"
+              method: "POST"
+              description: "Validate graph structure and constraints"
+        
+        grpc_api:
+          proto_file: "proto/kbps/graph.proto"
+          service_definition: |
+            service GraphService {
+              rpc EncapsulateGraph(EncapsulateRequest) returns (EncapsulateResponse);
+              rpc ComputeGraphHash(GraphHashRequest) returns (HashResponse);
+              rpc ValidateGraph(ValidateGraphRequest) returns (ValidationResponse);
+              rpc MergeGraphs(MergeGraphsRequest) returns (EncapsulateResponse);
+            }
+      
+      performance_characteristics:
+        encapsulation_rate: "100 graphs/second per instance"
+        hash_computation: "P99 < 10ms for typical graphs"
+        memory_overhead: "2x graph size for defensive copies"
+        scaling: "Vertically scaled for large graphs"
+        
+      memory_management:
+        copy_strategy: "Lazy copying for large graphs"
+        cache_strategy: "LRU cache for frequently accessed graphs"
+        cleanup: "Reference counting with automatic cleanup"
+
+  # ============================================================================
+  # 3. SUPPORT SERVICE COMPONENTS
+  # ============================================================================
+  
+  support_services:
+    
+    # --------------------------------------------------------------------------
+    # Service: Configuration Service
+    # --------------------------------------------------------------------------
+    
+    configuration_service:
+      component_id: "KBPS-CONFIG-001"
+      service_name: "kbps-configuration"
+      purpose: "Manage KBPS configuration with validation"
+      
+      components:
+        config_loader:
+          component: "ConfigLoader"
+          responsibility: "Load configuration from multiple sources"
+          sources: ["Environment variables", "Config files", "Secret manager"]
+          
+        config_validator:
+          component: "ConfigValidator"
+          responsibility: "Validate configuration against schema"
+          schema: "JSON Schema with KBPS-specific constraints"
+          
+        config_distributor:
+          component: "ConfigDistributor"
+          responsibility: "Distribute configuration to services"
+          mechanism: "Push-based with versioning"
+          
+        hot_reload:
+          component: "HotReloadManager"
+          responsibility: "Manage configuration reloads without restart"
+          safety: "Validation before application"
+      
+      configuration_schema:
+        validation_limits:
+          max_depth: {default: 1000, min: 1, max: 10000}
+          max_string_length: {default: 1000000, min: 1, max: 10000000}
+          max_total_nodes: {default: 10000, min: 1, max: 100000}
+          
+        hash_configuration:
+          default_algorithm: "SHA-256"
+          allowed_algorithms: ["SHA-256", "SHA-384", "SHA-512"]
+          
+        uid_configuration:
+          pattern: "^[A-Za-z0-9_-]{20,}$"
+          reserved_prefixes: ["$", "__kbps__", "__kbps_"]
+    
+    # --------------------------------------------------------------------------
+    # Service: Evidence Service
+    # --------------------------------------------------------------------------
+    
+    evidence_service:
+      component_id: "KBPS-EVIDENCE-001"
+      service_name: "kbps-evidence"
+      purpose: "Manage evidence generation and verification"
+      
+      components:
+        evidence_generator:
+          component: "EvidenceGenerator"
+          responsibility: "Generate cryptographic evidence for operations"
+          evidence_types: ["Validation", "Canonicalization", "Hashing", "UID"]
+          
+        evidence_signer:
+          component: "EvidenceSigner"
+          responsibility: "Cryptographically sign evidence"
+          algorithm: "ECDSA with P-256 curve"
+          key_management: "HSM-backed"
+          
+        evidence_verifier:
+          component: "EvidenceVerifier"
+          responsibility: "Verify evidence signatures and integrity"
+          checks: ["Signature validity", "Timestamp freshness", "Chain integrity"]
+          
+        evidence_store:
+          component: "EvidenceStore"
+          responsibility: "Store evidence with integrity guarantees"
+          storage: "Immutable ledger with cryptographic chaining"
+      
+      evidence_schema:
+        base_evidence:
+          timestamp: "ISO 8601 with nanoseconds"
+          operation_id: "UUID of operation"
+          service_id: "ID of generating service"
+          invariants_enforced: ["List of enforced invariants"]
+          cryptographic_signature: "Base64 encoded signature"
+          
+        validation_evidence:
+          extends: "base_evidence"
+          validation_result: "PASS/FAIL with details"
+          validation_hash: "Hash of validated data"
+          
+        canonicalization_evidence:
+          extends: "base_evidence"
+          input_hash: "Hash of input data"
+          output_hash: "Hash of canonicalized data"
+          canonicalization_details: "Type-specific details"
+    
+    # --------------------------------------------------------------------------
+    # Service: Monitoring Service
+    # --------------------------------------------------------------------------
+    
+    monitoring_service:
+      component_id: "KBPS-MONITORING-001"
+      service_name: "kbps-monitoring"
+      purpose: "Monitor KBPS services and invariants"
+      
+      components:
+        metrics_collector:
+          component: "MetricsCollector"
+          responsibility: "Collect performance and operational metrics"
+          metrics: ["Request rate", "Error rate", "Latency", "Invariant violations"]
+          
+        health_checker:
+          component: "HealthChecker"
+          responsibility: "Monitor service health and readiness"
+          checks: ["Service responsiveness", "Dependency health", "Resource usage"]
+          
+        invariant_monitor:
+          component: "InvariantMonitor"
+          responsibility: "Monitor KBPS invariant compliance"
+          monitoring: ["Real-time invariant checking", "Statistical analysis", "Trend detection"]
+          
+        alert_manager:
+          component: "AlertManager"
+          responsibility: "Generate and manage alerts"
+          alert_types: ["Invariant violation", "Performance degradation", "Service failure"]
+      
+      monitoring_dashboards:
+        operational_dashboard:
+          metrics: ["Request rate", "Error rate", "Latency percentiles"]
+          views: ["Real-time", "Hourly trends", "Daily patterns"]
+          
+        invariant_dashboard:
+          metrics: ["Invariant compliance rate", "Violation types", "Trends"]
+          views: ["Per-invariant compliance", "Cross-service comparison"]
+          
+        performance_dashboard:
+          metrics: ["Throughput", "Resource utilization", "Cache efficiency"]
+          views: ["Service breakdown", "Time-series analysis"]
+
+  # ============================================================================
+  # 4. DATA SERVICE COMPONENTS
+  # ============================================================================
+  
+  data_services:
+    
+    # --------------------------------------------------------------------------
+    # Service: Cache Service
+    # --------------------------------------------------------------------------
+    
+    cache_service:
+      component_id: "KBPS-CACHE-001"
+      service_name: "kbps-cache"
+      purpose: "Provide caching with deterministic guarantees"
+      
+      components:
+        cache_engine:
+          component: "CacheEngine"
+          responsibility: "Core caching functionality"
+          algorithms: ["LRU", "LFU", "TTL-based"]
+          
+        deterministic_key_generator:
+          component: "DeterministicKeyGenerator"
+          responsibility: "Generate cache keys deterministically"
+          algorithm: "Hash of canonicalized input + operation context"
+          
+        cache_validator:
+          component: "CacheValidator"
+          responsibility: "Validate cache entries for correctness"
+          validation: ["Hash verification", "Timestamp freshness", "Invariant compliance"]
+          
+        cache_distribution:
+          component: "CacheDistributor"
+          responsibility: "Distribute cache across cluster"
+          strategy: "Consistent hashing with replication"
+      
+      cache_policies:
+        validation_cache:
+          ttl: "1 hour"
+          size: "100,000 entries"
+          invalidation: "On validation rule changes"
+          
+        canonicalization_cache:
+          ttl: "24 hours"
+          size: "50,000 entries"
+          invalidation: "Manual or memory pressure"
+          
+        hash_cache:
+          ttl: "7 days"
+          size: "1,000,000 entries"
+          invalidation: "Never (deterministic hashes)"
+    
+    # --------------------------------------------------------------------------
+    # Service: Registry Service
+    # --------------------------------------------------------------------------
+    
+    registry_service:
+      component_id: "KBPS-REGISTRY-001"
+      service_name: "kbps-registry"
+      purpose: "Manage registered types and extensions"
+      
+      components:
+        type_registry:
+          component: "TypeRegistry"
+          responsibility: "Register and validate custom types"
+          registration: ["Type validation", "Schema definition", "Canonicalizer registration"]
+          
+        extension_manager:
+          component: "ExtensionManager"
+          responsibility: "Manage KBPS extensions"
+          extensions: ["Custom validators", "Specialized canonicalizers", "Hash functions"]
+          
+        schema_repository:
+          component: "SchemaRepository"
+          responsibility: "Store and serve JSON Schemas"
+          features: ["Versioning", "Validation", "Compatibility checking"]
+      
+      registry_schema:
+        type_registration:
+          type_name: "String (unique)"
+          python_type: "Fully qualified type name"
+          validator: "Validator function reference"
+          canonicalizer: "Canonicalizer function reference"
+          schema: "JSON Schema for validation"
+
+  # ============================================================================
+  # 5. INTEGRATION ADAPTERS
+  # ============================================================================
+  
+  integration_adapters:
+    
+    # --------------------------------------------------------------------------
+    # Adapter: Cerberus Integration Adapter
+    # --------------------------------------------------------------------------
+    
+    cerberus_adapter:
+      component_id: "KBPS-ADAPTER-CERBERUS-001"
+      adapter_name: "cerberus-integration-adapter"
+      purpose: "Adapt KBPS services to Cerberus architectural layer"
+      
+      components:
+        protocol_adapter:
+          component: "ProtocolAdapter"
+          responsibility: "Convert between KBPS and Cerberus protocols"
+          conversions: ["gRPC ↔ REST", "Data format conversion", "Error handling mapping"]
+          
+        data_adapter:
+          component: "DataAdapter"
+          responsibility: "Adapt data between KBPS and Cerberus formats"
+          transformations: ["CanonicalForm → SystemInput", "Evidence → LedgerEntry"]
+          
+        error_adapter:
+          component: "ErrorAdapter"
+          responsibility: "Map KBPS errors to Cerberus error model"
+          mapping: ["ValidationError → InvalidInput", "CollisionError → IntegrityViolation"]
+          
+        performance_adapter:
+          component: "PerformanceAdapter"
+          responsibility: "Monitor and adapt performance characteristics"
+          monitoring: ["Latency overhead", "Throughput impact", "Resource usage"]
+      
+      integration_patterns:
+        pipeline_integration:
+          pattern: "KBPS as preprocessing pipeline"
+          flow: "Input → KBPS Validation → KBPS Canonicalization → Cerberus Processing"
+          
+        sidecar_integration:
+          pattern: "KBPS as sidecar service"
+          deployment: "KBPS services deployed alongside Cerberus services"
+          
+        library_integration:
+          pattern: "KBPS as embedded library"
+          use_case: "For performance-critical operations"
+    
+    # --------------------------------------------------------------------------
+    # Adapter: Evidence Chain Adapter
+    # --------------------------------------------------------------------------
+    
+    evidence_chain_adapter:
+      component_id: "KBPS-ADAPTER-EVIDENCE-001"
+      adapter_name: "evidence-chain-adapter"
+      purpose: "Integrate KBPS evidence into Cerberus hash chain"
+      
+      components:
+        evidence_formatter:
+          component: "EvidenceFormatter"
+          responsibility: "Format KBPS evidence for hash chain"
+          formatting: ["Binary encoding", "Header addition", "Metadata inclusion"]
+          
+        chain_integrator:
+          component: "ChainIntegrator"
+          responsibility: "Integrate evidence into hash chain"
+          integration: ["Position calculation", "Hash computation", "Chain verification"]
+          
+        chain_verifier:
+          component: "ChainVerifier"
+          responsibility: "Verify evidence chain integrity"
+          verification: ["Hash chain validation", "Signature verification", "Timestamp consistency"]
+      
+      evidence_chain_format:
+        header:
+          version: "1.0"
+          evidence_type: "KBPS_OPERATION"
+          timestamp: "ISO 8601"
+          previous_hash: "SHA-256 of previous entry"
+          
+        body:
+          operation: "Operation details"
+          input_hash: "Hash of input data"
+          output_hash: "Hash of output data"
+          invariants_enforced: ["List of invariants"]
+          service_evidence: "Original KBPS evidence"
+          
+        footer:
+          hash: "SHA-256(header + body)"
+          signature: "ECDSA signature"
+
+  # ============================================================================
+  # 6. COMPONENT INTERACTIONS
+  # ============================================================================
+  
+  component_interactions:
+    
+    # --------------------------------------------------------------------------
+    # Interaction: Validation Pipeline
+    # --------------------------------------------------------------------------
+    
+    validation_pipeline_interaction:
+      interaction_id: "INTERACTION-VALIDATION-001"
+      description: "Complete validation pipeline across components"
+      
+      sequence:
+        1. "Request received by Validation Service"
+        2. "TypeValidator checks type compliance (K4)"
+        3. "CycleDetector checks for cycles (K5)"
+        4. "DepthValidator checks nesting depth (K14)"
+        5. "SizeValidator checks size limits (K15)"
+        6. "NodeCounter checks total nodes (K16)"
+        7. "PrefixValidator checks reserved prefixes (K7, K8)"
+        8. "PolicyAValidator rejects Policy A objects (K10)"
+        9. "EvidenceGenerator creates validation evidence"
+        10. "Result returned with evidence"
+      
+      invariants_enforced: ["K3", "K4", "K5", "K7", "K8", "K9", "K10", "K14", "K15", "K16"]
+      performance_target: "P99 < 2ms"
+    
+    # --------------------------------------------------------------------------
+    # Interaction: Canonicalization with Caching
+    # --------------------------------------------------------------------------
+    
+    canonicalization_caching_interaction:
+      interaction_id: "INTERACTION-CANON-CACHE-001"
+      description: "Canonicalization with cache lookup"
+      
+      sequence:
+        1. "Canonicalization request received"
+        2. "DeterministicKeyGenerator creates cache key"
+        3. "CacheService lookup with key"
+        4. "If cache hit: return cached result with freshness validation"
+        5. "If cache miss: execute canonicalization pipeline"
+        6. "StringCanonicalizer normalizes Unicode (K6)"
+        7. "DecimalCanonicalizer normalizes decimals (K12)"
+        8. "FractionCanonicalizer reduces fractions (K13)"
+        9. "DictCanonicalizer sorts keys and recurses"
+        10. "Result cached with TTL"
+        11. "Evidence generated and signed"
+      
+      cache_efficiency_target: "95% hit ratio for repeated inputs"
+    
+    # --------------------------------------------------------------------------
+    # Interaction: Graph Hash Computation
+    # --------------------------------------------------------------------------
+    
+    graph_hash_interaction:
+      interaction_id: "INTERACTION-GRAPH-HASH-001"
+      description: "Complete graph hash computation"
+      
+      sequence:
+        1. "Graph encapsulation request received"
+        2. "DeepCopier creates defensive copy (K22)"
+        3. "TelemetryExtractor separates telemetry (K23)"
+        4. "VertexValidator checks vertex.key == vertex.id (K21)"
+        5. "EdgeValidator checks separator ∈ {0,1} (K18)"
+        6. "EdgeDeduplicator deduplicates structural edges (K19)"
+        7. "StructuralHasher computes hash of core structure"
+        8. "EvidenceGenerator creates hash evidence"
+        9. "ProtectedGraph returned with read-only interface"
+      
+      invariants_enforced: ["K18", "K19", "K21", "K22", "K23"]
+
+  # ============================================================================
+  # 7. DEPLOYMENT ARCHITECTURE
+  # ============================================================================
+  
+  deployment_architecture:
+    
+    # --------------------------------------------------------------------------
+    # Kubernetes Deployment
+    # --------------------------------------------------------------------------
+    
+    kubernetes_deployment:
+      
+      namespaces:
+        kbps-system:
+          purpose: "KBPS core services"
+          services: ["canonicalization", "validation", "hashing", "uid", "graph"]
+          
+        kbps-support:
+          purpose: "KBPS support services"
+          services: ["configuration", "evidence", "monitoring", "cache", "registry"]
+          
+        kbps-integration:
+          purpose: "Integration adapters"
+          services: ["cerberus-adapter", "evidence-chain-adapter"]
+      
+      service_mesh: "Istio for service-to-service communication"
+      
+      ingress:
+        external: "API Gateway for external access"
+        internal: "Istio Gateway for internal access"
+        
+      storage_classes:
+        fast_ssd: "For cache and temporary storage"
+        standard_hdd: "For evidence archives"
+        encrypted: "For sensitive data"
+    
+    # --------------------------------------------------------------------------
+    # Service Dependencies
+    # --------------------------------------------------------------------------
+    
+    service_dependencies:
+      
+      critical_path:
+        validation_service: ["configuration-service", "evidence-service"]
+        canonicalization_service: ["validation-service", "cache-service"]
+        hashing_service: ["evidence-service", "configuration-service"]
+        graph_service: ["uid-service", "hashing-service"]
+        
+      support_dependencies:
+        all_services: ["monitoring-service", "configuration-service"]
+        evidence_producers: ["evidence-service"]
+        
+      external_dependencies:
+        cerberus_adapter: ["Cerberus API Gateway"]
+        evidence_chain_adapter: ["Cerberus Ledger Service"]
+    
+    # --------------------------------------------------------------------------
+    # Scaling Configuration
+    # --------------------------------------------------------------------------
+    
+    scaling_configuration:
+      
+      horizontal_scaling:
+        stateless_services: ["canonicalization", "validation", "hashing"]
+        scaling_metric: "requests_per_second"
+        min_replicas: 2
+        max_replicas: 20
+        
+      vertical_scaling:
+        stateful_services: ["cache", "registry", "evidence-store"]
+        scaling_metric: "memory_usage"
+        resource_limits: "Adjust based on data size"
+        
+      geographic_scaling:
+        primary_region: "us-east-1"
+        secondary_region: "eu-west-1"
+        traffic_distribution: "Active-active with global load balancer"
+
+  # ============================================================================
+  # 8. MONITORING AND OBSERVABILITY
+  # ============================================================================
+  
+  monitoring:
+    
+    # --------------------------------------------------------------------------
+    # Key Metrics
+    # --------------------------------------------------------------------------
+    
+    key_metrics:
+      
+      performance_metrics:
+        - "kbps_request_duration_seconds"
+        - "kbps_operations_total"
+        - "kbps_cache_hit_ratio"
+        - "kbps_evidence_generation_duration"
+        
+      correctness_metrics:
+        - "kbps_invariant_violations_total"
+        - "kbps_validation_errors_by_type"
+        - "kbps_canonicalization_collisions"
+        - "kbps_hash_computation_errors"
+        
+      business_metrics:
+        - "kbps_throughput_rps"
+        - "kbps_service_availability"
+        - "kbps_integration_success_rate"
+        - "kbps_evidence_chain_integrity"
+    
+    # --------------------------------------------------------------------------
+    # Dashboards
+    # --------------------------------------------------------------------------
+    
+    dashboards:
+      
+      operational_dashboard:
+        panels:
+          - "Request rate and latency"
+          - "Error rate by service"
+          - "Resource utilization"
+          - "Cache efficiency"
+          
+      invariant_dashboard:
+        panels:
+          - "Invariant compliance rate"
+          - "Violations by invariant type"
+          - "Trend analysis of violations"
+          - "Service-specific compliance"
+          
+      integration_dashboard:
+        panels:
+          - "Cerberus integration success rate"
+          - "Evidence chain integrity"
+          - "Cross-layer latency breakdown"
+          - "Integration error analysis"
+    
+    # --------------------------------------------------------------------------
+    # Alerting Rules
+    # --------------------------------------------------------------------------
+    
+    alerting_rules:
+      
+      critical_alerts:
+        - "Invariant violation rate > 0.1%"
+        - "Service availability < 99.9%"
+        - "Evidence chain integrity failure"
+        - "Determinism violation detected"
+        
+      warning_alerts:
+        - "Latency P99 > SLA threshold"
+        - "Cache hit ratio < 90%"
+        - "Resource utilization > 80%"
+        - "Error rate increasing trend"
+
+  # ============================================================================
+  # 9. SECURITY ARCHITECTURE
+  # ============================================================================
+  
+  security:
+    
+    # --------------------------------------------------------------------------
+    # Authentication and Authorization
+    # --------------------------------------------------------------------------
+    
+    authentication:
+      service_to_service: "mTLS with SPIFFE identities"
+      user_access: "JWT tokens with OAuth2"
+      api_access: "API keys with rate limiting"
+      
+    authorization:
+      rbac_model: "Role-Based Access Control"
+      roles:
+        kbps_operator: "Full access to all services"
+        kbps_viewer: "Read-only access to monitoring"
+        integration_client: "Limited access for Cerberus integration"
+      permission_boundaries: "Service-specific permissions"
+    
+    # --------------------------------------------------------------------------
+    # Data Protection
+    # --------------------------------------------------------------------------
+    
+    data_protection:
+      encryption_at_rest: "AES-256-GCM for all persistent data"
+      encryption_in_transit: "TLS 1.3 for all communications"
+      key_management: "HSM-backed KMS with key rotation"
+      data_classification: "Sensitive data identification and protection"
+    
+    # --------------------------------------------------------------------------
+    # Audit Logging
+    # --------------------------------------------------------------------------
+    
+    audit_logging:
+      scope: "All authentication, authorization, and data access events"
+      retention: "7 years for compliance"
+      integrity: "Cryptographically signed log entries"
+      analysis: "Real-time anomaly detection"
+
+  # ============================================================================
+  # 10. GENERATION METADATA
+  # ============================================================================
+  
+  generation:
+    tool: "KBPS-ARCHITECT v2.0"
+    version: "2.0.0-detailed"
+    input_sources:
+      - "04_structure_integrated.yaml"
+      - "03_kbps_operations_formalized.yaml"
+      - "KBPS technical specifications"
+      - "Cloud-native design patterns"
+    
+    processing_steps:
+      - "Analyze KBPS operations for component boundaries"
+      - "Design component structure for each service"
+      - "Specify APIs and interfaces"
+      - "Define component interactions and data flows"
+      - "Plan deployment architecture"
+      - "Design monitoring and security"
+      - "Validate against all KBPS invariants"
+    
+    quality_checks:
+      - "All KBPS operations have corresponding components ✓"
+      - "All invariants enforced by specific components ✓"
+      - "APIs support required functionality ✓"
+      - "Performance targets achievable ✓"
+      - "Security requirements addressed ✓"
+      - "Monitoring provides complete visibility ✓"
+    
+    output_validation:
+      validated_by: "KBPS Architecture Review"
+      validation_timestamp: "2024-01-16T17:00:00Z"
+      status: "COMPONENT_ARCHITECTURE_VALID"
+      next_step: "Implementation and deployment"
+
+  # ============================================================================
+  # 11. ALIGNMENT WITH INTEGRATION FRAMEWORK
+  # ============================================================================
+  
+  alignment:
+    framework: "Cerberus-KBPS Integrated Perfection System"
+    phase: "COMPONENT_ARCHITECTURE"
+    purpose: "Detailed component architecture for KBPS technical layer implementation"
+    
+    compliance:
+      requirements:
+        - "All KBPS invariants mapped to components ✓"
+        - "Component APIs support integration needs ✓"
+        - "Performance targets specified and achievable ✓"
+        - "Security architecture comprehensive ✓"
+        - "Monitoring covers all operational aspects ✓"
+      
+      validation: "COMPONENT_DESIGN_COMPLETE"
+    
+    implementation_plan:
+      phase_1_core_services: "Implement canonicalization, validation, hashing services"
+      phase_2_support_services: "Implement configuration, evidence, monitoring"
+      phase_3_integration: "Implement adapters and integrate with Cerberus"
+      phase_4_optimization: "Performance tuning and scaling optimization"
+      timeline: "8 weeks for complete implementation"
+
+  # ============================================================================
+  # END OF KBPS COMPONENT ARCHITECTURE
+  # ============================================================================

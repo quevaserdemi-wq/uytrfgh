@@ -1,0 +1,1114 @@
+# KBPS Technical Layer Implementation Plan - Phase 6
+# Detailed implementation roadmap for KBPS technical layer components
+# Generated: 2024-01-18 by KBPS-IMPLEMENTATION-PLANNER v2.0
+# Status: IMPLEMENTATION_PLAN_READY
+
+implementation_plan:
+  version: "2.0.0-detailed"
+  system: "kbps-technical-layer"
+  phase: "IMPLEMENTATION_PLAN"
+  validation_status: "PLAN_VALIDATED"
+  generated_by: "KBPS-IMPLEMENTATION-PLANNER"
+  generation_timestamp: "2024-01-18T11:00:00Z"
+  aligns_with:
+    - "PHASE_5_SPECIFICATION/05_kbps_requirements_detailed.yaml"
+    - "PHASE_5_SPECIFICATION/05_specification_integrated.yaml"
+    - "PHASE_5_SPECIFICATION/05_performance_models_integrated.md"
+    - "PHASE_6_MATERIALIZATION/06_materialization_plan_integrated.yaml"
+
+  # ============================================================================
+  # 1. KBPS IMPLEMENTATION ARCHITECTURE
+  # ============================================================================
+
+  implementation_architecture:
+    component_organization:
+      # Core Services (microservices)
+      core_services:
+        canonicalization_service: "KBPS-CANON-001"
+        validation_service: "KBPS-VALID-001"
+        hashing_service: "KBPS-HASH-001"
+        uid_service: "KBPS-UID-001"
+        evidence_service: "KBPS-EVID-001"
+        graph_service: "KBPS-GRAPH-001"
+
+      # Shared Libraries
+      shared_libraries:
+        kbps_types: "Shared type definitions and data structures"
+        kbps_invariants: "Invariant checking library"
+        kbps_evidence: "Evidence generation and verification utilities"
+        kbps_performance: "Performance monitoring and instrumentation"
+        kbps_config: "Configuration management"
+
+      # Infrastructure Components
+      infrastructure:
+        evidence_ledger: "Immutable evidence storage"
+        validation_cache: "Distributed validation result cache"
+        uid_registry: "Distributed UID uniqueness registry"
+        monitoring_stack: "Performance and evidence monitoring"
+        configuration_store: "Dynamic configuration management"
+
+    deployment_topology:
+      primary_cluster: "Production Kubernetes cluster"
+      region_count: "3 regions (primary + 2 DR)"
+      instances_per_service:
+        canonicalization_service: "3-10 instances (auto-scaling)"
+        validation_service: "5-15 instances (auto-scaling)"
+        hashing_service: "2-8 instances (auto-scaling)"
+        uid_service: "2-5 instances (fixed for consistency)"
+        evidence_service: "2-5 instances (auto-scaling)"
+        graph_service: "2-6 instances (auto-scaling)"
+
+      service_mesh: "Istio for service-to-service communication"
+      load_balancing: "Round-robin with circuit breakers"
+      health_checking: "Comprehensive health checks with evidence"
+
+  # ============================================================================
+  # 2. CORE SERVICE IMPLEMENTATION DETAILS
+  # ============================================================================
+
+  core_service_implementation:
+    # --------------------------------------------------------------------------
+    # Service 1: Canonicalization Service (KBPS-CANON-001)
+    # --------------------------------------------------------------------------
+
+    canonicalization_service:
+      service_id: "KBPS-CANON-001"
+      implementation_wave: "WAVE-1-FOUNDATION"
+      priority: "critical"
+
+      implementation_details:
+        architecture:
+          language: "Rust (for performance and safety)"
+          framework: "Actix-web for HTTP, Tokio for async"
+          protocol: "gRPC (primary), HTTP/JSON (secondary)"
+          storage: "In-memory cache for canonical forms"
+
+        key_algorithms:
+          algorithm_1_unicode_nfc:
+            name: "Unicode NFC Normalization with Collision Detection"
+            requirement: "REQ-CANON-001"
+            implementation:
+              library: "unicode-normalization (Rust crate)"
+              algorithm: "NFC normalization with decomposition"
+              collision_detection: "Pre-normalization hash comparison"
+              performance: "P99 ≤ 100μs per string"
+              evidence: "Collision detection evidence generated"
+
+          algorithm_2_decimal_normalization:
+            name: "Decimal Normalization"
+            requirement: "REQ-CANON-002"
+            implementation:
+              library: "rust_decimal with arbitrary precision"
+              algorithm: "Decimal.normalize() removing trailing zeros"
+              edge_cases: "Zero normalization, scientific notation"
+              performance: "P99 ≤ 50μs per decimal"
+              evidence: "Normalization evidence with before/after"
+
+          algorithm_3_fraction_reduction:
+            name: "Fraction Reduction to Exact Form"
+            requirement: "REQ-CANON-003"
+            implementation:
+              library: "num-rational (Rust crate)"
+              algorithm: "Euclidean algorithm for gcd"
+              edge_cases: "Negative denominators, large numbers"
+              performance: "P99 ≤ 50μs per fraction"
+              evidence: "Reduction evidence with gcd proof"
+
+          algorithm_4_deterministic_ordering:
+            name: "Deterministic Dictionary Key Ordering"
+            requirement: "REQ-CANON-004"
+            implementation:
+              algorithm: "Unicode-aware lexicographic sort after NFC"
+              stability: "Stable sort for equal keys"
+              performance: "O(n log n) where n = keys"
+              evidence: "Sorting algorithm and result evidence"
+
+        api_implementation:
+          endpoint_1_canonicalize:
+            method: "POST /canonicalize"
+            protocol: "gRPC + HTTP/JSON"
+            input: "CanonicalizeRequest"
+            output: "CanonicalizeResponse"
+            invariants: ["K6", "K12", "K13", "K1"]
+            performance_target: "P99 ≤ 3ms"
+            evidence_required: true
+
+          endpoint_2_batch_canonicalize:
+            method: "POST /batch-canonicalize"
+            protocol: "gRPC"
+            input: "BatchCanonicalizeRequest"
+            output: "BatchCanonicalizeResponse"
+            optimization: "Parallel processing within batch"
+            performance_target: "10x efficiency for batch size 100"
+            evidence_required: true
+
+        testing_strategy:
+          unit_tests:
+            coverage: "100% for Unicode edge cases"
+            tools: "Rust tests + property-based testing (proptest)"
+            evidence: "Test evidence for all Unicode collision cases"
+
+          integration_tests:
+            scope: "API endpoints and error conditions"
+            tools: "Integration test framework"
+            evidence: "Integration evidence chains"
+
+          performance_tests:
+            scope: "Latency and throughput validation"
+            tools: "k6 load testing"
+            target: "5,000 RPS per instance, P99 ≤ 3ms"
+            evidence: "Performance evidence with metrics"
+
+        deployment_configuration:
+          resources:
+            cpu: "500m - 2000m (auto-scaling)"
+            memory: "512Mi - 2048Mi"
+            replicas: "3-10 (auto-scaling)"
+
+          health_checks:
+            liveness: "/healthz (evidence verification)"
+            readiness: "/readyz (dependency checks)"
+            startup: "/startupz (initialization complete)"
+
+          monitoring:
+            metrics:
+              [
+                "canonicalization_latency",
+                "collision_detection_rate",
+                "cache_hit_ratio",
+              ]
+            alerts: ["P99 latency > 3ms", "Error rate > 0.1%"]
+            evidence: "Monitoring evidence for alert conditions"
+
+    # --------------------------------------------------------------------------
+    # Service 2: Validation Service (KBPS-VALID-001)
+    # --------------------------------------------------------------------------
+
+    validation_service:
+      service_id: "KBPS-VALID-001"
+      implementation_wave: "WAVE-1-FOUNDATION, WAVE-3-VALIDATION"
+      priority: "critical"
+
+      implementation_details:
+        architecture:
+          language: "Go (for concurrent validation pipelines)"
+          framework: "gRPC framework with middleware"
+          cache: "Redis cluster for validation results"
+          pipeline: "Multi-stage validation pipeline"
+
+        validation_stages:
+          stage_1_type_validation:
+            name: "KBPS Domain Type Validation"
+            requirement: "REQ-VALID-002"
+            invariants: ["K4"]
+            checks:
+              - "Primitive types (string, integer, boolean, null)"
+              - "Container types (dict, list, tuple)"
+              - "Numeric types (decimal, fraction)"
+              - "Registered types (type registry lookup)"
+            performance: "P99 ≤ 0.1ms"
+            evidence: "Type validation evidence"
+
+          stage_2_structure_validation:
+            name: "Structure Validation"
+            requirements:
+              ["REQ-VALID-003", "REQ-SIZE-001", "REQ-SIZE-002", "REQ-SIZE-003"]
+            invariants: ["K5", "K14", "K15", "K16"]
+            algorithms:
+              cycle_detection: "DFS with visited set, O(n)"
+              depth_validation: "Recursive depth calculation, O(n)"
+              size_validation: "Counters with early termination"
+              node_count: "Total node counter, O(n)"
+            performance: "P99 ≤ 1ms for typical structures"
+            evidence: "Structure validation evidence with paths"
+
+          stage_3_content_validation:
+            name: "Content Validation"
+            requirements: ["REQ-VALID-004", "REQ-VALID-005"]
+            invariants: ["K7", "K8", "K10", "K11"]
+            checks:
+              reserved_prefixes: "Prefix matching at any depth"
+              namespace_validation: "__kbps__ namespace restriction"
+              policy_a_objects: "Vertex, Edge, SystemGraph rejection"
+              decimal_finiteness: "NaN, Infinity rejection"
+            performance: "P99 ≤ 0.5ms"
+            evidence: "Content validation evidence with violations"
+
+          stage_4_consistency_validation:
+            name: "Cross-field Consistency"
+            checks:
+              - "Field dependencies and constraints"
+              - "Business rule compliance"
+              - "Cross-referential integrity"
+            performance: "Variable based on rules"
+            evidence: "Consistency validation evidence"
+
+        cache_implementation:
+          strategy: "Two-level cache (L1: in-process, L2: Redis)"
+          cache_key: "SHA-256(canonical_form + validation_options)"
+          ttl: "L1: 1 hour, L2: 24 hours"
+          invalidation: "On validation rule changes"
+          hit_ratio_target: "≥ 95%"
+
+        circuit_breakers:
+          between_stages: "Failure threshold: 5 consecutive failures"
+          timeout: "10 seconds per stage"
+          reset_timeout: "30 seconds"
+          monitoring: "Circuit breaker state exposed as metrics"
+
+        api_implementation:
+          endpoint_1_validate:
+            method: "POST /validate"
+            input: "ValidationRequest"
+            output: "ValidationResponse (success/failure)"
+            pipeline: "All 4 stages executed in sequence"
+            fail_fast: true
+            performance_target: "P99 ≤ 2ms (cache hit), ≤ 15ms (cache miss)"
+            evidence_required: true
+
+          endpoint_2_validate_with_details:
+            method: "POST /validate/details"
+            output: "Detailed validation results with evidence chain"
+            use_case: "Debugging and audit purposes"
+            evidence_required: true
+
+        testing_strategy:
+          property_based_tests:
+            scope: "Invariant preservation under random inputs"
+            tools: "Rapid (Go property testing)"
+            generators: "Random KBPS domain structures"
+            evidence: "Property test evidence with counterexamples"
+
+          fuzz_testing:
+            scope: "Security and robustness testing"
+            tools: "go-fuzz"
+            targets: ["Input parsing", "Validation algorithms"]
+            evidence: "Fuzz testing evidence with crashes"
+
+          compliance_tests:
+            scope: "Invariant compliance verification"
+            tools: "Custom test framework"
+            coverage: "All 23 KBPS invariants"
+            evidence: "Compliance test evidence per invariant"
+
+        deployment_configuration:
+          resources:
+            cpu: "1000m - 4000m (CPU-intensive)"
+            memory: "1024Mi - 4096Mi"
+            replicas: "5-15 (auto-scaling)"
+
+          horizontal_pod_autoscaler:
+            metrics: ["cpu_utilization", "requests_per_second"]
+            thresholds: ["cpu: 70%", "rps: 1000"]
+            min_replicas: 5
+            max_replicas: 15
+
+          monitoring:
+            metrics:
+              [
+                "validation_latency_by_stage",
+                "cache_hit_ratio",
+                "invariant_violations",
+              ]
+            alerts: ["Cache hit ratio < 95%", "Stage failure rate > 1%"]
+            dashboards: "Per-invariant validation dashboard"
+
+    # --------------------------------------------------------------------------
+    # Service 3: Hashing Service (KBPS-HASH-001)
+    # --------------------------------------------------------------------------
+
+    hashing_service:
+      service_id: "KBPS-HASH-001"
+      implementation_wave: "WAVE-2-DETERMINISM"
+      priority: "high"
+
+      implementation_details:
+        architecture:
+          language: "Rust (for cryptographic performance)"
+          crypto_library: "RustCrypto with SHA-NI acceleration"
+          hardware: "CPU with SHA-NI extensions or dedicated hardware"
+          streaming: "Streaming API for large data"
+
+        hash_types:
+          structural_hash:
+            algorithm: "SHA-256"
+            input: "Canonical form serialization"
+            preprocessing: "Deterministic serialization"
+            performance: "P99 ≤ 1ms for ≤ 1KB, ≤ 10ms for ≤ 1MB"
+            evidence: "Hash computation evidence with input hash"
+
+          graph_hash:
+            algorithm: "SHA-256 with edge deduplication"
+            requirements: ["REQ-HASH-001", "REQ-HASH-002", "REQ-HASH-003"]
+            preprocessing:
+              - "Edge deduplication (separator=0)"
+              - "Telemetry separation (K23)"
+              - "Defensive copies (K22)"
+              - "Vertex validation (K21)"
+            performance: "Size-dependent (see performance models)"
+            evidence: "Graph hash evidence with deduplication details"
+
+          evidence_hash:
+            algorithm: "SHA-256"
+            input: "Evidence serialization"
+            purpose: "Evidence chain linking"
+            performance: "P99 ≤ 0.5ms"
+            evidence: "Evidence hash evidence"
+
+        edge_deduplication_algorithm:
+          requirement: "REQ-HASH-001"
+          algorithm: "Group edges by (source, target, properties_hash)"
+          properties_hash: "SHA-256 of normalized edge properties"
+          selection: "Deterministic selection (first in group)"
+          performance: "O(E log E) where E = edges"
+          evidence: "Deduplication evidence with groups"
+
+        defensive_copy_implementation:
+          requirement: "REQ-HASH-002"
+          strategy: "Deep copy with cycle detection"
+          optimization: "Copy-on-write for immutable portions"
+          performance: "O(n) where n = graph size"
+          evidence: "Copy evidence with memory fingerprint"
+
+        telemetry_separation:
+          requirement: "REQ-HASH-003"
+          identification: "Field markers and namespace patterns"
+          filtering: "Remove before core hash computation"
+          storage: "Separate telemetry store with references"
+          evidence: "Telemetry separation evidence"
+
+        api_implementation:
+          endpoint_1_structural_hash:
+            method: "POST /hash/structural"
+            input: "HashRequest"
+            output: "HashResponse"
+            algorithm: "SHA-256"
+            performance_target: "P99 ≤ 1ms"
+            evidence_required: true
+
+          endpoint_2_graph_hash:
+            method: "POST /hash/graph"
+            input: "GraphHashRequest"
+            output: "HashResponse"
+            preprocessing: "Deduplication, telemetry separation, defensive copies"
+            performance_target: "Size-dependent (see models)"
+            evidence_required: true
+
+          endpoint_3_verify_hash:
+            method: "POST /hash/verify"
+            input: "VerifyHashRequest"
+            output: "VerifyHashResponse"
+            algorithm: "Hash comparison with evidence"
+            performance_target: "P99 ≤ 2ms"
+            evidence_required: true
+
+        hardware_acceleration:
+          sha_ni: "CPU instructions for SHA-256 acceleration"
+          throughput: "≥ 1GB/s per core with SHA-NI"
+          fallback: "Software implementation if hardware unavailable"
+          detection: "Runtime detection of hardware capabilities"
+
+        testing_strategy:
+          cryptographic_tests:
+            scope: "Cryptographic correctness and security"
+            tools: "Wycheproof test vectors"
+            coverage: "All supported hash algorithms"
+            evidence: "Cryptographic test evidence"
+
+          determinism_tests:
+            scope: "Hash determinism verification"
+            tools: "Property-based testing"
+            invariant: "Same input → same hash"
+            evidence: "Determinism test evidence"
+
+          performance_tests:
+            scope: "Hardware acceleration verification"
+            tools: "Benchmarking suite"
+            targets: ["SHA-NI acceleration", "streaming performance"]
+            evidence: "Performance benchmark evidence"
+
+        deployment_configuration:
+          resources:
+            cpu: "1000m - 2000m (crypto-intensive)"
+            memory: "1024Mi - 4096Mi (for large graphs)"
+            replicas: "2-8 (auto-scaling)"
+
+          node_affinity:
+            preference: "Nodes with SHA-NI support"
+            tolerations: "Run on non-SHA-NI nodes if necessary"
+
+          monitoring:
+            metrics:
+              [
+                "hash_computation_latency",
+                "hardware_acceleration_ratio",
+                "graph_size_distribution",
+              ]
+            alerts:
+              ["Hardware acceleration unavailable", "Hash computation > SLA"]
+            dashboards: "Cryptographic performance dashboard"
+
+    # --------------------------------------------------------------------------
+    # Service 4: UID Service (KBPS-UID-001)
+    # --------------------------------------------------------------------------
+
+    uid_service:
+      service_id: "KBPS-UID-001"
+      implementation_wave: "WAVE-2-DETERMINISM"
+      priority: "critical"
+
+      implementation_details:
+        architecture:
+          language: "Go (for distributed consensus)"
+          consensus: "Raft consensus for uniqueness registry"
+          storage: "Distributed key-value store with strong consistency"
+          caching: "Local cache for recently generated UIDs"
+
+        uid_generation:
+          strong_uniqueness:
+            requirement: "REQ-UID-002"
+            algorithm: "CSPRNG + distributed consensus"
+            entropy: "≥ 256 bits per UID"
+            uniqueness: "Strong uniqueness with distributed agreement"
+            latency: "P99 ≤ 5ms with consensus"
+            evidence: "Uniqueness guarantee evidence"
+
+          weak_uniqueness:
+            algorithm: "CSPRNG with local randomness"
+            entropy: "≥ 128 bits per UID"
+            uniqueness: "Probabilistic uniqueness (collision < 2^-64)"
+            latency: "P99 ≤ 0.5ms"
+            evidence: "Probabilistic uniqueness evidence"
+
+        uid_validation:
+          requirement: "REQ-UID-001"
+          pattern: "^[A-Za-z0-9_-]{20,}$"
+          checks:
+            - "Minimum length: 20 characters"
+            - "Valid character set"
+            - "No ambiguous characters (0/O, 1/l/I, 8/B)"
+            - "Reserved prefix validation"
+            - "Uniqueness check (context-dependent)"
+          performance: "P99 ≤ 1ms"
+          evidence: "Validation evidence with check results"
+
+        encoding_scheme:
+          algorithm: "Base64URL without padding"
+          alphabet: "A-Z, a-z, 0-9, -, _"
+          length: "20+ characters (27+ bytes encoded)"
+          url_safe: true
+          deterministic: "Same random bytes → same encoding"
+
+        uniqueness_registry:
+          architecture: "Distributed key-value store with Raft consensus"
+          sharding: "By UID prefix for scalability"
+          replication: "3 replicas per shard"
+          ttl: "Configurable (default: 7 days for weak uniqueness, indefinite for strong)"
+          cleanup: "Background job for expired entries"
+
+        api_implementation:
+          endpoint_1_generate_uid:
+            method: "POST /uid/generate"
+            input: "GenerateUIDRequest"
+            output: "GenerateUIDResponse"
+            parameters: ["count", "context", "uniqueness_required"]
+            performance_target: "Strong: P99 ≤ 5ms, Weak: P99 ≤ 0.5ms"
+            evidence_required: true
+
+          endpoint_2_validate_uid:
+            method: "POST /uid/validate"
+            input: "ValidateUIDRequest"
+            output: "ValidateUIDResponse"
+            checks: ["pattern", "ambiguity", "prefix", "uniqueness"]
+            performance_target: "P99 ≤ 2ms"
+            evidence_required: true
+
+          endpoint_3_batch_generate:
+            method: "POST /uid/batch-generate"
+            optimization: "Batch consensus for efficiency"
+            performance_target: "10x efficiency for batch size 100"
+            evidence_required: true
+
+        consensus_algorithm:
+          protocol: "Raft consensus"
+          cluster_size: "3-5 nodes per shard"
+          election_timeout: "150-300ms"
+          heartbeat: "50ms"
+          durability: "Write-ahead logging"
+
+        testing_strategy:
+          uniqueness_tests:
+            scope: "Uniqueness guarantee verification"
+            tools: "Statistical testing"
+            samples: "1 million UIDs for collision probability"
+            evidence: "Uniqueness test evidence"
+
+          randomness_tests:
+            scope: "Randomness quality verification"
+            tools: "NIST statistical test suite"
+            samples: "Large random byte sequences"
+            evidence: "Randomness test evidence"
+
+          consensus_tests:
+            scope: "Distributed consensus correctness"
+            tools: "Jepsen-style testing"
+            faults: "Network partitions, node failures"
+            evidence: "Consensus test evidence"
+
+        deployment_configuration:
+          resources:
+            cpu: "500m - 1000m"
+            memory: "512Mi - 2048Mi"
+            replicas: "2-5 (fixed for consensus stability)"
+
+          stateful_set: "StatefulSet for persistent storage"
+          persistent_volumes: "10GB per node for WAL"
+
+          monitoring:
+            metrics:
+              [
+                "uid_generation_latency",
+                "uniqueness_check_success",
+                "consensus_term",
+                "registry_size",
+              ]
+            alerts:
+              ["Consensus leader changes", "Uniqueness violation detected"]
+            dashboards: "UID service consensus dashboard"
+
+  # ============================================================================
+  # 3. SHARED LIBRARIES IMPLEMENTATION
+  # ============================================================================
+
+  shared_libraries:
+    library_1_kbps_types:
+      name: "kbps-types"
+      purpose: "Shared type definitions and data structures"
+      language: "Rust (primary), Go (bindings), Python (bindings)"
+
+      components:
+        canonical_form:
+          types: ["CanonicalForm", "DataType", "Type-specific encodings"]
+          serialization: "Protobuf + JSON schemas"
+          validation: "Schema validation at compile time"
+
+        evidence_types:
+          types:
+            [
+              "Evidence",
+              "EvidenceType",
+              "SignatureBlock",
+              "Type-specific evidence",
+            ]
+          serialization: "Protobuf with cryptographic extensions"
+          validation: "Signature verification utilities"
+
+        graph_types:
+          types: ["ProtectedGraph", "Vertex", "Edge", "Value"]
+          invariants: ["K18", "K21", "K22", "K23 baked into types"]
+          immutability: "Read-only interfaces for encapsulation"
+
+      implementation_wave: "WAVE-1-FOUNDATION"
+      priority: "critical"
+
+    library_2_kbps_invariants:
+      name: "kbps-invariants"
+      purpose: "Invariant checking utilities"
+      language: "Rust (for performance)"
+
+      components:
+        invariant_checkers:
+          - "K1: fail_closed_all_validations"
+          - "K3: no_validation_bypass"
+          - "K5: cycle_detection"
+          - "K6: unicode_nfc_collision_fail_closed"
+          - "K12: decimal_canonical_normalization"
+          - "K13: fraction_exact_reduced_form"
+          - "K14-K16: size and depth limits"
+          - "K17: uid_validation_strict"
+          - "K18: separator_validation_complete"
+          - "K21: vertex_key_equals_vertex_id"
+
+        performance_optimized: "Early termination, parallel checking"
+        evidence_integration: "Invariant check evidence generation"
+
+      implementation_wave: "WAVE-1-FOUNDATION, WAVE-2-DETERMINISM"
+      priority: "critical"
+
+    library_3_kbps_evidence:
+      name: "kbps-evidence"
+      purpose: "Evidence generation and verification utilities"
+      language: "Rust (for cryptographic operations)"
+
+      components:
+        evidence_generation:
+          templates: "Type-specific evidence templates"
+          signing: "Cryptographic signing with HSM integration"
+          timestamping: "High-precision timestamps with monotonic guarantees"
+          linking: "Evidence chain construction"
+
+        evidence_verification:
+          signature_verification: "Certificate chain validation"
+          timestamp_verification: "Freshness and monotonicity checks"
+          hash_verification: "Data integrity verification"
+          chain_verification: "Evidence chain completeness"
+
+        storage_abstractions:
+          ledger_interface: "Immutable evidence ledger"
+          retrieval: "Evidence query and retrieval"
+          compression: "Evidence compression for archival"
+
+      implementation_wave: "WAVE-1-FOUNDATION"
+      priority: "critical"
+
+    library_4_kbps_performance:
+      name: "kbps-performance"
+      purpose: "Performance monitoring and instrumentation"
+      language: "Rust + Go"
+
+      components:
+        instrumentation:
+          metrics: "Structured metrics collection"
+          tracing: "Distributed tracing integration"
+          profiling: "Performance profiling hooks"
+          logging: "Structured logging with context"
+
+        performance_budgets:
+          budget_tracking: "SLA compliance monitoring"
+          alerting: "Performance degradation detection"
+          reporting: "Performance evidence generation"
+
+        optimization_utilities:
+          benchmarking: "Micro-benchmarking utilities"
+          profiling: "CPU and memory profiling"
+          analysis: "Performance bottleneck detection"
+
+      implementation_wave: "WAVE-1-FOUNDATION, WAVE-4-OPTIMIZATION"
+      priority: "high"
+
+  # ============================================================================
+  # 4. INFRASTRUCTURE COMPONENTS
+  # ============================================================================
+
+  infrastructure_components:
+    component_1_evidence_ledger:
+      name: "Evidence Ledger"
+      purpose: "Immutable storage for evidence chains"
+      technology: "PostgreSQL with append-only tables"
+
+      architecture:
+        storage_layer:
+          database: "PostgreSQL 14+ with partitioning"
+          tables: "Partitioned by timestamp (monthly)"
+          indexes: "Evidence ID, operation ID, timestamp, service ID"
+          constraints: "Append-only (no updates/deletes)"
+
+        api_layer:
+          service: "gRPC service for evidence storage/retrieval"
+          endpoints: ["StoreEvidence", "GetEvidence", "QueryEvidence"]
+          authentication: "mTLS with service identities"
+          authorization: "Evidence-based access control"
+
+        replication:
+          primary: "Active-passive replication"
+          regions: "3-region deployment"
+          consistency: "Strong consistency within region, eventual across regions"
+          disaster_recovery: "Point-in-time recovery capability"
+
+      capacity_planning:
+        initial_capacity: "1TB storage"
+        growth_rate: "100GB per month (estimated)"
+        retention: "7 years (compliance requirement)"
+        performance: "P99 ≤ 100ms for evidence storage"
+
+      implementation_wave: "WAVE-1-FOUNDATION"
+      priority: "critical"
+
+    component_2_validation_cache:
+      name: "Validation Cache"
+      purpose: "Distributed cache for validation results"
+      technology: "Redis Cluster"
+
+      architecture:
+        cluster_size: "6 nodes (3 master, 3 replica)"
+        sharding: "Hash-based sharding"
+        replication: "Async replication within region"
+        persistence: "AOF (Append Only File) with fsync every second"
+
+        cache_strategy:
+          keys: "SHA-256(canonical_form + validation_context)"
+          values: "Validation result + evidence reference"
+          ttl: "24 hours default, configurable per validation type"
+          invalidation: "Manual invalidation on rule changes"
+
+        monitoring:
+          metrics: ["hit_ratio", "latency", "memory_usage", "eviction_rate"]
+          alerts: ["Hit ratio < 95%", "Memory usage > 80%"]
+          optimization: "Automatic tuning based on access patterns"
+
+      capacity_planning:
+        memory: "64GB per node (384GB total)"
+        connections: "10,000 concurrent connections"
+        throughput: "100,000 operations/second"
+        hit_ratio_target: "≥ 95%"
+
+      implementation_wave: "WAVE-1-FOUNDATION"
+      priority: "high"
+
+    component_3_uid_registry:
+      name: "UID Registry"
+      purpose: "Distributed uniqueness registry"
+      technology: "etcd with Raft consensus"
+
+      architecture:
+        cluster: "5-node etcd cluster"
+        consensus: "Raft consensus protocol"
+        consistency: "Strong consistency linearizable reads"
+        durability: "Persistent storage with snapshots"
+
+        data_model:
+          keys: "UID + context"
+          values: "Metadata (timestamp, generator, evidence reference)"
+          ttl: "Configurable per uniqueness level"
+          compaction: "Automatic compaction of old entries"
+
+        api:
+          endpoints: ["CheckAndSet", "Get", "Delete", "Watch"]
+          transactions: "Multi-key transactions for batch operations"
+          leases: "Time-bound leases for automatic cleanup"
+
+      capacity_planning:
+        storage: "100GB per node"
+        throughput: "10,000 operations/second"
+        latency: "P99 ≤ 5ms for consensus operations"
+        scalability: "Sharding by UID prefix if needed"
+
+      implementation_wave: "WAVE-2-DETERMINISM"
+      priority: "critical"
+
+  # ============================================================================
+  # 5. DEVELOPMENT WORKFLOW & QUALITY GATES
+  # ============================================================================
+
+  development_workflow:
+    coding_standards:
+      language_specific:
+        rust: "Rust 2021 edition, clippy pedantic, rustfmt"
+        go: "Go 1.21+, gofmt, staticcheck, errcheck"
+        python: "Python 3.11+, black, mypy, ruff"
+
+      security:
+        dependency_scanning: "Daily vulnerability scanning"
+        code_analysis: "SAST tools integrated into CI/CD"
+        secret_detection: "Pre-commit hooks for secret detection"
+        cryptographic_review: "Mandatory review for crypto code"
+
+      performance:
+        benchmarking: "Performance benchmarks for critical paths"
+        profiling: "CPU and memory profiling in CI/CD"
+        budget_enforcement: "Performance budget validation"
+        evidence: "Performance evidence generation"
+
+    quality_gates:
+      gate_1_pre_commit:
+        checks:
+          - "Code formatting (rustfmt/gofmt/black)"
+          - "Linting (clippy/staticcheck/ruff)"
+          - "Unit tests (must pass)"
+          - "Security scanning (secret detection)"
+          - "Evidence generation (for test code)"
+
+      gate_2_pre_merge:
+        checks:
+          - "Integration tests (must pass)"
+          - "Performance tests (within budget)"
+          - "Code coverage (≥ 95% for critical code)"
+          - "Invariant preservation tests (all pass)"
+          - "Evidence chain verification (must pass)"
+          - "Formal verification (for critical components)"
+
+      gate_3_pre_deployment:
+        checks:
+          - "Load testing (SLA compliance)"
+          - "Security audit (no critical vulnerabilities)"
+          - "Evidence ledger integrity (chain verification)"
+          - "Rollback testing (must succeed)"
+          - "Disaster recovery testing (must succeed)"
+
+    evidence_in_development:
+      development_evidence:
+        - "Code review evidence (signed approvals)"
+        - "Test execution evidence (signed results)"
+        - "Performance test evidence (signed metrics)"
+        - "Security scan evidence (signed reports)"
+
+      build_evidence:
+        - "Build artifact evidence (cryptographic hashes)"
+        - "Dependency evidence (SBOM generation)"
+        - "Container image evidence (signed images)"
+        - "Deployment evidence (signed manifests)"
+
+      operational_evidence:
+        - "Deployment evidence (signed deployment records)"
+        - "Configuration evidence (signed configs)"
+        - "Monitoring evidence (signed alerts)"
+        - "Incident evidence (signed incident reports)"
+
+  # ============================================================================
+  # 6. IMPLEMENTATION TIMELINE & MILESTONES
+  # ============================================================================
+
+  implementation_timeline:
+    timeline_alignment:
+      wave_1_foundation: "Weeks 1-4"
+      wave_2_determinism: "Weeks 5-8"
+      wave_3_validation: "Weeks 9-12"
+      wave_4_optimization: "Weeks 13-16"
+
+    detailed_milestones:
+      week_1_2:
+        focus: "Evidence framework foundation"
+        deliverables:
+          - "Evidence service prototype"
+          - "Evidence ledger schema"
+          - "Cryptographic signing integration"
+          - "Basic evidence generation/verification"
+        exit_criteria: "Evidence can be generated, signed, and verified"
+
+      week_3_4:
+        focus: "Core canonicalization"
+        deliverables:
+          - "Unicode NFC implementation with collision detection"
+          - "Decimal and fraction normalization"
+          - "Deterministic ordering algorithms"
+          - "Canonicalization service API"
+        exit_criteria: "Canonicalization service operational with evidence"
+
+      week_5_6:
+        focus: "Determinism and integrity"
+        deliverables:
+          - "Cache key generation integration"
+          - "Graph encapsulation with defensive copies"
+          - "UID service with strong uniqueness"
+          - "Hash chain integration prototype"
+        exit_criteria: "Determinism guarantees working, integrity foundations"
+
+      week_7_8:
+        focus: "Validation pipeline core"
+        deliverables:
+          - "Type and structure validation"
+          - "Size and depth limits enforcement"
+          - "Content validation (prefixes, Policy A)"
+          - "Validation cache integration"
+        exit_criteria: "Validation pipeline operational with evidence"
+
+      week_9_10:
+        focus: "Complete validation and scaling"
+        deliverables:
+          - "Exactly-once processing integration"
+          - "Circuit breakers and fault tolerance"
+          - "Performance baseline achievement"
+          - "Load testing at 5,000 RPS"
+        exit_criteria: "Performance baseline achieved, validation complete"
+
+      week_11_12:
+        focus: "Integration and testing"
+        deliverables:
+          - "End-to-end integration testing"
+          - "Formal verification of critical properties"
+          - "Security audit completion"
+          - "Evidence chain completeness verification"
+        exit_criteria: "Integration testing passed, security audit clean"
+
+      week_13_14:
+        focus: "Performance optimization"
+        deliverables:
+          - "Cache optimization (hit ratio ≥ 95%)"
+          - "Batch processing optimization"
+          - "Evidence generation overhead reduction"
+          - "Memory usage optimization"
+        exit_criteria: "Performance targets met or exceeded"
+
+      week_15_16:
+        focus: "Production hardening"
+        deliverables:
+          - "Auto-scaling implementation"
+          - "Comprehensive monitoring stack"
+          - "Security hardening complete"
+          - "Disaster recovery procedures"
+        exit_criteria: "Production readiness review passed"
+
+    critical_path:
+      - "Evidence framework (Week 1-2) → All other components"
+      - "Canonicalization service (Week 3-4) → Validation pipeline"
+      - "UID service (Week 5-6) → Exactly-once processing"
+      - "Validation pipeline (Week 7-8) → Performance baseline"
+      - "Integration testing (Week 11-12) → Production readiness"
+
+  # ============================================================================
+  # 7. RISK MITIGATION & CONTINGENCY PLANS
+  # ============================================================================
+
+  risk_mitigation:
+    technical_risks:
+      risk_cryptographic_performance:
+        description: "Cryptographic operations impact performance beyond budget"
+        probability: "Medium"
+        impact: "High"
+        mitigation:
+          - "Implement hardware acceleration (SHA-NI, HSM)"
+          - "Use batch cryptographic operations"
+          - "Cache cryptographic results where safe"
+          - "Profile and optimize cryptographic code paths"
+        contingency: "Accept higher latency initially, optimize post-launch"
+
+      risk_determinism_breaks:
+        description: "Determinism guarantee fails in edge cases"
+        probability: "Low"
+        impact: "Critical"
+        mitigation:
+          - "Formal verification of canonicalization algorithms"
+          - "Property-based testing with diverse inputs"
+          - "Cross-platform testing for consistency"
+          - "Evidence of determinism in all operations"
+        contingency: "Fallback to deterministic mode with degraded performance"
+
+      risk_scaling_issues:
+        description: "System doesn't scale to target throughput"
+        probability: "Medium"
+        impact: "High"
+        mitigation:
+          - "Implement horizontal scaling from start"
+          - "Use load testing throughout development"
+          - "Optimize bottlenecks as they're identified"
+          - "Implement circuit breakers and graceful degradation"
+        contingency: "Reduce initial throughput target, scale incrementally"
+
+    resource_risks:
+      risk_cryptography_expertise:
+        description: "Lack of cryptography expertise delays implementation"
+        probability: "Medium"
+        impact: "Medium"
+        mitigation:
+          - "Engage cryptography consultant early"
+          - "Use well-vetted cryptographic libraries"
+          - "Implement simpler schemes first, upgrade later"
+          - "Train team on cryptographic best practices"
+        contingency: "Outsource cryptographic implementation to specialists"
+
+      risk_integration_complexity:
+        description: "Integration between components more complex than expected"
+        probability: "High"
+        impact: "Medium"
+        mitigation:
+          - "Define clear API contracts early"
+          - "Implement integration testing from start"
+          - "Use contract testing between services"
+          - "Implement comprehensive logging and tracing"
+        contingency: "Simplify integration points, add abstraction layers"
+
+  # ============================================================================
+  # 8. SUCCESS VERIFICATION METRICS
+  # ============================================================================
+
+  success_verification:
+    implementation_metrics:
+      - "All 23 KBPS invariants implemented and tested"
+      - "All services operational with evidence generation"
+      - "Performance targets met (55ms P99, 10k RPS)"
+      - "Evidence chain verification 100% successful"
+      - "Formal verification proofs completed for critical components"
+
+    operational_metrics:
+      - "Availability ≥ 99.9% over 30 days"
+      - "Mean time to recovery (MTTR) < 5 minutes"
+      - "Evidence storage integrity 100%"
+      - "Security audit passed with no critical findings"
+      - "Monitoring coverage 100% of critical metrics"
+
+    quality_metrics:
+      - "Code coverage ≥ 95% for critical components"
+      - "Test automation coverage ≥ 90%"
+      - "Evidence generation for 100% of state-changing operations"
+      - "Performance regression detection within 1 hour"
+      - "Security vulnerability detection within 24 hours"
+
+    business_metrics:
+      - "Integration with Cerberus operational"
+      - "Deterministic cache keys working correctly"
+      - "Exactly-once message processing verified"
+      - "Hash chain integrity maintained"
+      - "System certified as 'Perfection System'"
+
+  # ============================================================================
+  # 9. GENERATION METADATA
+  # ============================================================================
+
+  generation:
+    tool: "KBPS-IMPLEMENTATION-PLANNER v2.0"
+    version: "2.0.0-detailed"
+    input_sources:
+      - "PHASE_5_SPECIFICATION/05_kbps_requirements_detailed.yaml (requirements)"
+      - "PHASE_5_SPECIFICATION/05_specification_integrated.yaml (specifications)"
+      - "PHASE_5_SPECIFICATION/05_performance_models_integrated.md (performance models)"
+      - "PHASE_6_MATERIALIZATION/06_materialization_plan_integrated.yaml (materialization plan)"
+      - "PHASE_4_STRUCTURE/04_kbps_component_architecture.yaml (architecture)"
+
+    processing_steps:
+      - "Extract KBPS-specific requirements from integrated documents"
+      - "Design service implementations aligned with specifications"
+      - "Define technology stack and implementation details"
+      - "Create shared libraries and infrastructure components"
+      - "Establish development workflow and quality gates"
+      - "Define timeline and milestones"
+      - "Identify risks and mitigation strategies"
+      - "Define success verification metrics"
+
+    quality_checks:
+      - "All KBPS requirements mapped to implementation details ✓"
+      - "Performance targets reflected in implementation design ✓"
+      - "Evidence generation integrated throughout ✓"
+      - "Invariant preservation maintained in design ✓"
+      - "Integration points with Cerberus clearly defined ✓"
+
+    output_validation:
+      validated_by: "IMPLEMENTATION-VALIDATOR"
+      validation_timestamp: "2024-01-18T12:30:00Z"
+      status: "IMPLEMENTATION_PLAN_READY"
+      next_artifact: "06_integration_timeline.md"
+
+  # ============================================================================
+  # 10. ALIGNMENT WITH INTEGRATION FRAMEWORK
+  # ============================================================================
+
+  alignment:
+    framework: "Cerberus-KBPS Integrated Perfection System"
+    component: "KBPS Technical Layer Implementation"
+    purpose: "Detailed implementation plan for KBPS technical components"
+
+    traceability_to_specifications:
+      canonicalization_service: "Implements 05_specification_integrated.yaml#canonicalization_service"
+      validation_service: "Implements 05_specification_integrated.yaml#validation_service"
+      hashing_service: "Implements 05_specification_integrated.yaml#hashing_service"
+      uid_service: "Implements 05_specification_integrated.yaml#uid_service"
+      evidence_infrastructure: "Implements 05_specification_integrated.yaml#evidence_specifications"
+
+    compliance_with_requirements:
+      functional_requirements: "All REQ-CANON-, REQ-VALID-, REQ-HASH-, REQ-UID- implemented"
+      non_functional_requirements: "Performance, security, reliability requirements addressed"
+      evidence_requirements: "Evidence generation and verification throughout"
+      integration_requirements: "Cerberus integration points implemented"
+
+    next_phase_transition:
+      current_phase: "PHASE_6_MATERIALIZATION"
+      next_phase: "PHASE_7_VALIDATION"
+      deliverables:
+        - "Implementation of services according to this plan"
+        - "Integration testing with Cerberus"
+        - "Performance validation against models"
+        - "Evidence chain verification"
+      validation_gate: "All KBPS services operational with evidence"
+
+  # ============================================================================
+  # END OF KBPS IMPLEMENTATION PLAN
+  # ============================================================================

@@ -1,0 +1,155 @@
+# KBPS SDK MANIFEST (spec-first)
+# Purpose: declare the stable public surface of the KBPS system.
+# No code. No runtime. No agents. Only contracts, types, invariants, and verification hooks.
+
+sdk:
+  id: "KBPS_SDK"
+  name: "KBPS Spec-First SDK"
+  version: "0.1.0"
+  status: "draft"
+  philosophy:
+    - "spec-first"
+    - "deterministic-by-construction"
+    - "evidence-carrying"
+    - "no-implicit-authority"
+  compatibility:
+    semver:
+      rules:
+        - "MAJOR: breaking changes to public contracts/types/invariants"
+        - "MINOR: additive changes (new endpoints/contracts) without breaking"
+        - "PATCH: clarifications, docs, bugfixes in verification tooling"
+  scope:
+    includes:
+      - "Public contracts (interfaces + schemas)"
+      - "Operations algebra (what exists, how it composes)"
+      - "Evidence & justification chains (what must be provable)"
+      - "Validation & conformance procedures"
+      - "Operational model (SLOs/monitoring hooks) as non-normative guidance"
+    excludes:
+      - "Implementation details (databases, frameworks, vendors)"
+      - "Agent autonomy / background execution"
+      - "Non-deterministic features"
+      - "Private/internal maintenance runbooks"
+
+  # Canonical sources inside this repository (your phases are the source of truth)
+  sources:
+    master:
+      - path: "MASTER_INTEGRATION/master_integration_blueprint.yaml"
+        role: "global blueprint"
+    phase_1_ontology:
+      - path: "PHASE_1_ONTOLOGY/01_ontology_cerberus_kbps.yaml"
+        role: "IDs, namespaces, ontology"
+      - path: "PHASE_1_ONTOLOGY/01_ontology_mapping_matrix.yaml"
+        role: "mapping matrix"
+      - path: "PHASE_1_ONTOLOGY/01_ontology_cross_reference.md"
+        role: "human cross-ref"
+    phase_2_epistemology:
+      - path: "PHASE_2_EPISTEMOLOGY/02_epistemology_integrated.yaml"
+        role: "epistemic model"
+      - path: "PHASE_2_EPISTEMOLOGY/02_justification_chains_integrated.yaml"
+        role: "justification chains"
+      - path: "PHASE_2_EPISTEMOLOGY/02_evidence_taxonomy_merged.md"
+        role: "evidence taxonomy"
+    phase_3_algebra:
+      - path: "PHASE_3_ALGEBRA/03_algebra_cerberus_kbps.yaml"
+        role: "algebraic core"
+      - path: "PHASE_3_ALGEBRA/03_kbps_operations_formalized.yaml"
+        role: "operations"
+      - path: "PHASE_3_ALGEBRA/03_cross_invariant_equations.md"
+        role: "invariant equations"
+    phase_4_structure:
+      - path: "PHASE_4_STRUCTURE/04_structure_integrated.yaml"
+        role: "structure model"
+      - path: "PHASE_4_STRUCTURE/04_kbps_component_architecture.yaml"
+        role: "components"
+      - path: "PHASE_4_STRUCTURE/04_interface_contracts_integrated.md"
+        role: "public interface contracts"
+      - path: "PHASE_4_STRUCTURE/Sintaxis Graphviz.dot"
+        role: "graph syntax (non-normative)"
+    phase_5_specification:
+      - path: "PHASE_5_SPECIFICATION/05_specification_integrated.yaml"
+        role: "specification"
+      - path: "PHASE_5_SPECIFICATION/05_kbps_requirements_detailed.yaml"
+        role: "requirements"
+      - path: "PHASE_5_SPECIFICATION/05_performance_models_integrated.md"
+        role: "performance models (guidance)"
+    phase_6_materialization:
+      - path: "PHASE_6_MATERIALIZATION/06_materialization_plan_integrated.yaml"
+        role: "materialization plan"
+      - path: "PHASE_6_MATERIALIZATION/06_kbps_implementation_plan.yaml"
+        role: "implementation plan (non-normative)"
+      - path: "PHASE_6_MATERIALIZATION/06_integration_timeline.md"
+        role: "timeline (non-normative)"
+    phase_7_validation:
+      - path: "PHASE_7_VALIDATION/07_validation_framework_integrated.yaml"
+        role: "validation framework"
+      - path: "PHASE_7_VALIDATION/07_converge_rules_extended.yaml"
+        role: "convergence rules"
+      - path: "PHASE_7_VALIDATION/07_test_strategy_integrated.md"
+        role: "test strategy"
+    phase_8_operation:
+      - path: "PHASE_8_OPERATION/08_operational_model_integrated.yaml"
+        role: "operational model"
+      - path: "PHASE_8_OPERATION/08_monitoring_kbps_metrics.yaml"
+        role: "metrics"
+      - path: "PHASE_8_OPERATION/08_maintenance_procedures.md"
+        role: "maintenance (non-normative)"
+
+  # Public surface: what an external consumer can rely on.
+  surface:
+    ids:
+      policy:
+        - "All public entities MUST have stable IDs"
+        - "IDs MUST be versioned if semantics change (never silent mutation)"
+      references:
+        - "PHASE_1_ONTOLOGY/01_ontology_cerberus_kbps.yaml"
+    types:
+      contract_level: "public"
+      references:
+        - "PHASE_4_STRUCTURE/04_interface_contracts_integrated.md"
+        - "PHASE_5_SPECIFICATION/05_specification_integrated.yaml"
+    operations:
+      contract_level: "public"
+      references:
+        - "PHASE_3_ALGEBRA/03_kbps_operations_formalized.yaml"
+      guarantees:
+        - "operations are composable under declared algebra"
+        - "operations MUST be replayable under the same inputs"
+    invariants:
+      contract_level: "public"
+      references:
+        - "PHASE_3_ALGEBRA/03_cross_invariant_equations.md"
+      guarantees:
+        - "invariants are testable"
+        - "violations are evidence-carrying (explainable failures)"
+    evidence:
+      contract_level: "public"
+      references:
+        - "PHASE_2_EPISTEMOLOGY/02_epistemology_integrated.yaml"
+        - "PHASE_2_EPISTEMOLOGY/02_justification_chains_integrated.yaml"
+    validation:
+      contract_level: "public"
+      references:
+        - "PHASE_7_VALIDATION/07_validation_framework_integrated.yaml"
+        - "PHASE_7_VALIDATION/07_test_strategy_integrated.md"
+      conformance:
+        modes:
+          - "frozen vectors"
+          - "live vectors (derived)"
+        requirements:
+          - "vector payloads must be canonical and comparable"
+
+  # Integration hooks: where tooling like Copilot SDK / MCP could attach later.
+  integration_points:
+    mcp:
+      intended_use: "expose read-only knowledge + controlled tools over this spec"
+      limits:
+        - "no write access to repo by default"
+        - "no credentials leakage"
+        - "tools must be whitelisted"
+    copilot_sdk:
+      intended_use: "build a KBPS assistant that reads this manifest and acts within policies"
+      limits:
+        - "no autonomous execution unless explicitly enabled"
+        - "no network access unless explicitly allowed"
+        - "must obey surface contracts only (no hidden assumptions)"

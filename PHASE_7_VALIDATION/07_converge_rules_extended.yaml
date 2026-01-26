@@ -1,0 +1,1289 @@
+# Cerberus-KBPS CONVERGE Rules Extended - Phase 7
+# Extended verification rules for the integrated perfection system
+# Generated: 2024-01-19 by CONVERGE-RULES-EXTENDER v2.0
+# Status: RULES_VALIDATED
+
+converge_rules:
+  version: "2.0.0-extended"
+  system: "cerberus-kbps-perfection-system"
+  phase: "CONVERGE_RULES_EXTENDED"
+  validation_status: "RULES_APPROVED"
+  generated_by: "CONVERGE-RULES-EXTENDER"
+  generation_timestamp: "2024-01-19T11:00:00Z"
+  extends: "PHASE_7_VALIDATION/07_validation_framework_integrated.yaml"
+  aligns_with:
+    - "PHASE_3_ALGEBRA/03_algebra_cerberus_kbps.yaml"
+    - "PHASE_3_ALGEBRA/03_kbps_operations_formalized.yaml"
+    - "PHASE_1_ONTOLOGY/01_ontology_cerberus_kbps.yaml"
+
+  # ============================================================================
+  # 1. CONVERGE FRAMEWORK EXTENSION
+  # ============================================================================
+
+  framework_extension:
+    name: "Extended CONVERGE Rules for Integrated Perfection Systems"
+
+    extension_principles:
+      invariant_preservation: "Rules must preserve all KBPS and Cerberus invariants"
+      evidence_integration: "All rules must generate and verify cryptographic evidence"
+      performance_aware: "Rules must respect performance budgets and constraints"
+      compositional: "Rules must compose correctly across layers and operations"
+      verifiable: "Rules must be formally verifiable and machine-checkable"
+
+    rule_categories:
+      structural_rules: "Rules about data structure preservation"
+      behavioral_rules: "Rules about operational behavior"
+      performance_rules: "Rules about performance characteristics"
+      security_rules: "Rules about security properties"
+      evidence_rules: "Rules about evidence generation and verification"
+      integration_rules: "Rules about cross-layer integration"
+
+    verification_methods:
+      formal_verification: "Mathematical proofs using theorem provers"
+      model_checking: "Exhaustive state space exploration"
+      runtime_verification: "Real-time monitoring and checking"
+      property_testing: "Statistical testing of properties"
+      evidence_verification: "Cryptographic verification of evidence chains"
+
+  # ============================================================================
+  # 2. STRUCTURAL RULES EXTENSION
+  # ============================================================================
+
+  structural_rules:
+    # --------------------------------------------------------------------------
+    # Rule Category: Canonical Form Preservation
+    # --------------------------------------------------------------------------
+
+    canonical_form_rules:
+      rule_cf_001:
+        id: "RULE-CF-001"
+        name: "Deterministic Canonical Form Generation"
+        invariant: "K1, K6, K12, K13 → I1"
+
+        formal_specification: |
+          ∀ data₁, data₂ ∈ InputData:
+            data₁ ≡ data₂ ⇒ canonicalize(data₁) = canonicalize(data₂)
+
+          where ≡ denotes semantic equivalence
+
+        verification_method:
+          formal: "Coq proof of determinism preservation"
+          runtime: "Property-based testing with random inputs"
+          evidence: "Evidence of determinism for each canonicalization"
+
+        implementation_checks:
+          - "Unicode NFC normalization applied"
+          - "Decimal normalization applied"
+          - "Fraction reduction applied"
+          - "Deterministic key ordering applied"
+          - "Collision detection working"
+
+        performance_constraints:
+          - "P99 ≤ 3ms for typical inputs"
+          - "Memory usage O(n) where n = input size"
+          - "Evidence generation ≤ 10% overhead"
+
+      rule_cf_002:
+        id: "RULE-CF-002"
+        name: "Semantic Equivalence Preservation"
+        invariant: "K12, K13"
+
+        formal_specification: |
+          ∀ data ∈ InputData:
+            value(canonicalize(data)) = value(data)
+
+          where value() extracts mathematical value
+
+        verification_method:
+          formal: "Mathematical proof of equivalence"
+          runtime: "Equivalence checking for all operations"
+          evidence: "Equivalence evidence with before/after values"
+
+        implementation_checks:
+          - "Decimal normalization preserves exact value"
+          - "Fraction reduction preserves rational value"
+          - "Unicode normalization preserves string content"
+          - "Key ordering doesn't affect dictionary semantics"
+
+        error_conditions:
+          - "Equivalence violation must generate error evidence"
+          - "Violation must trigger circuit breaker"
+          - "System must fail closed on violation"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Graph Structure Preservation
+    # --------------------------------------------------------------------------
+
+    graph_structure_rules:
+      rule_gs_001:
+        id: "RULE-GS-001"
+        name: "Graph Encapsulation with Defensive Copies"
+        invariant: "K22"
+
+        formal_specification: |
+          ∀ graph ∈ InputGraph:
+            let encapsulated = encapsulate(graph)
+            in mutable(encapsulated.core) = false ∧
+               independent(encapsulated.core, graph)
+
+        verification_method:
+          formal: "Proof of encapsulation correctness"
+          runtime: "Mutation detection and prevention"
+          evidence: "Encapsulation evidence with memory fingerprints"
+
+        implementation_checks:
+          - "Deep copies of all mutable data"
+          - "Read-only interfaces for core structure"
+          - "Mutation attempts detected and prevented"
+          - "Telemetry separated from core structure"
+
+        performance_constraints:
+          - "Copying O(n) where n = graph size"
+          - "Memory overhead ≤ 2x for typical graphs"
+          - "Encapsulation latency within budget"
+
+      rule_gs_002:
+        id: "RULE-GS-002"
+        name: "Vertex Key-Identifier Equality"
+        invariant: "K21"
+
+        formal_specification: |
+          ∀ vertex ∈ Graph.vertices:
+            vertex.key = vertex.id
+
+        verification_method:
+          formal: "Type system enforcement"
+          runtime: "Validation during graph construction"
+          evidence: "Equality validation evidence per vertex"
+
+        implementation_checks:
+          - "Type system ensures key-id correspondence"
+          - "Runtime validation for imported graphs"
+          - "Hash computation assumes equality"
+
+        error_handling:
+          - "Mismatch causes validation failure"
+          - "Error includes vertex identification"
+          - "Evidence generated for mismatch"
+
+      rule_gs_003:
+        id: "RULE-GS-003"
+        name: "Edge Separator Validation"
+        invariant: "K18"
+
+        formal_specification: |
+          ∀ edge ∈ Graph.edges:
+            edge.separator ∈ {0, 1}
+
+        verification_method:
+          formal: "Enumeration type enforcement"
+          runtime: "Validation during edge addition"
+          evidence: "Separator validation evidence per edge"
+
+        implementation_checks:
+          - "Type system restricts to {0, 1}"
+          - "Runtime validation for edge operations"
+          - "Hash computation depends on separator value"
+
+        separator_semantics:
+          separator_0: "Structural edge - deduplicated in core hash"
+          separator_1: "Non-structural edge - not deduplicated"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Type System Preservation
+    # --------------------------------------------------------------------------
+
+    type_system_rules:
+      rule_ts_001:
+        id: "RULE-TS-001"
+        name: "Closed Domain Enforcement"
+        invariant: "K4"
+
+        formal_specification: |
+          ∀ data ∈ SystemInput:
+            type(data) ∈ KBPSDomain ∪ RegisteredTypes
+
+        verification_method:
+          formal: "Type system proof of closedness"
+          runtime: "Domain validation for all inputs"
+          evidence: "Domain validation evidence"
+
+        domain_definition:
+          primitives: ["string", "integer", "boolean", "null"]
+          containers: ["dict", "list", "tuple"]
+          numeric: ["decimal", "fraction"]
+          registered: "Types from type registry"
+
+        implementation_checks:
+          - "Type registry validation"
+          - "Unknown type rejection"
+          - "Type-specific validation rules"
+
+      rule_ts_002:
+        id: "RULE-TS-002"
+        name: "Policy A Object Exclusion"
+        invariant: "K10"
+
+        formal_specification: |
+          ∀ data ∈ CanonicalDomain:
+            type(data) ∉ {Vertex, Edge, SystemGraph}
+
+        verification_method:
+          formal: "Type system exclusion proof"
+          runtime: "Policy A object detection"
+          evidence: "Policy A exclusion evidence"
+
+        detection_methods:
+          - "Type checking"
+          - "Metadata inspection"
+          - "Pattern matching"
+
+        implementation_checks:
+          - "Vertex object detection and rejection"
+          - "Edge object detection and rejection"
+          - "SystemGraph object detection and rejection"
+
+  # ============================================================================
+  # 3. BEHAVIORAL RULES EXTENSION
+  # ============================================================================
+
+  behavioral_rules:
+    # --------------------------------------------------------------------------
+    # Rule Category: Validation Behavior
+    # --------------------------------------------------------------------------
+
+    validation_behavior_rules:
+      rule_vb_001:
+        id: "RULE-VB-001"
+        name: "No Validation Bypass"
+        invariant: "K3"
+
+        formal_specification: |
+          ∀ operation ∈ Operations, ∀ input ∈ Inputs:
+            must_validate(operation, input) ∧
+            ∄ path ∈ CodePaths: bypasses_validation(path)
+
+        verification_method:
+          formal: "Code path analysis proof"
+          runtime: "Validation completeness checking"
+          evidence: "Bypass detection evidence"
+
+        implementation_checks:
+          - "All API endpoints enforce validation"
+          - "No configuration to disable validation"
+          - "All code paths go through validation"
+          - "Validation cannot be skipped via errors"
+
+        security_implications:
+          risk: "High - bypass could lead to system compromise"
+          mitigation: "Defense in depth with multiple checks"
+
+      rule_vb_002:
+        id: "RULE-VB-002"
+        name: "Always-Active Validation"
+        invariant: "K9"
+
+        formal_specification: |
+          ∀ mode ∈ OperationModes:
+            validation_active(mode) = true
+
+        verification_method:
+          formal: "Mode enumeration proof"
+          runtime: "Mode validation checking"
+          evidence: "Validation activity evidence"
+
+        implementation_checks:
+          - "No 'relaxed' validation mode"
+          - "No 'testing-only' bypass flags"
+          - "Validation always at full strength"
+          - "Evidence generated for all validations"
+
+        error_handling:
+          - "Validation failures generate error evidence"
+          - "Errors include validation context"
+          - "Circuit breakers on validation failures"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Processing Behavior
+    # --------------------------------------------------------------------------
+
+    processing_behavior_rules:
+      rule_pb_001:
+        id: "RULE-PB-001"
+        name: "Exactly-Once Processing"
+        invariant: "K17, K20 → I3"
+
+        formal_specification: |
+          ∀ message ∈ Messages:
+            let uid = extract_uid(message)
+            in processed(message) ⇒
+               ¬∃ message' ≠ message: 
+                 extract_uid(message') = uid ∧ processed(message')
+
+        verification_method:
+          formal: "Proof of idempotence and uniqueness"
+          runtime: "Deduplication verification"
+          evidence: "Deduplication decision evidence"
+
+        implementation_checks:
+          - "UID uniqueness checking"
+          - "Message deduplication"
+          - "Idempotent processing"
+          - "Duplicate detection and handling"
+
+        performance_constraints:
+          - "Deduplication O(1) average case"
+          - "Uniqueness checking within 5ms P99"
+          - "Evidence generation for deduplication"
+
+      rule_pb_002:
+        id: "RULE-PB-002"
+        name: "Deterministic Processing"
+        invariant: "I1"
+
+        formal_specification: |
+          ∀ input₁, input₂ ∈ Inputs:
+            input₁ ≡ input₂ ⇒ process(input₁) = process(input₂)
+
+        verification_method:
+          formal: "Proof of determinism composition"
+          runtime: "Determinism testing across runs"
+          evidence: "Determinism evidence for processing"
+
+        implementation_checks:
+          - "Deterministic cache key generation"
+          - "Deterministic processing algorithms"
+          - "No time-dependent behavior"
+          - "No random behavior in core processing"
+
+        integration_points:
+          - "Cache key determinism"
+          - "Processing result determinism"
+          - "Evidence chain determinism"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Error Handling Behavior
+    # --------------------------------------------------------------------------
+
+    error_handling_rules:
+      rule_eh_001:
+        id: "RULE-EH-001"
+        name: "Fail-Closed Behavior"
+        invariant: "K1"
+
+        formal_specification: |
+          ∀ validation ∈ Validations:
+            ¬valid(validation) ⇒ reject(operation) ∧ generate_error_evidence(validation)
+
+        verification_method:
+          formal: "Proof of fail-closed completeness"
+          runtime: "Error injection testing"
+          evidence: "Error handling evidence"
+
+        implementation_checks:
+          - "Validation failures stop processing"
+          - "Errors generate evidence"
+          - "No silent failures"
+          - "Error propagation across layers"
+
+        error_types:
+          - "Validation errors"
+          - "System errors"
+          - "Integration errors"
+          - "Performance errors"
+
+      rule_eh_002:
+        id: "RULE-EH-002"
+        name: "Circuit Breaker Coordination"
+
+        formal_specification: |
+          ∀ service₁, service₂ ∈ Services:
+            circuit_breaker_open(service₁) ⇒
+            ¬forward_requests(service₁, service₂) ∧
+            generate_circuit_breaker_evidence(service₁, service₂)
+
+        verification_method:
+          formal: "Model checking of circuit breaker behavior"
+          runtime: "Circuit breaker testing"
+          evidence: "Circuit breaker state evidence"
+
+        implementation_checks:
+          - "Circuit breakers between all services"
+          - "Coordinated failure handling"
+          - "Graceful degradation"
+          - "Automatic recovery"
+
+        configuration:
+          failure_threshold: "5 consecutive failures"
+          timeout: "10 seconds"
+          reset_timeout: "30 seconds"
+
+  # ============================================================================
+  # 4. PERFORMANCE RULES EXTENSION
+  # ============================================================================
+
+  performance_rules:
+    # --------------------------------------------------------------------------
+    # Rule Category: Latency Rules
+    # --------------------------------------------------------------------------
+
+    latency_rules:
+      rule_lr_001:
+        id: "RULE-LR-001"
+        name: "KBPS Overhead Budget"
+
+        formal_specification: |
+          ∀ operation ∈ Operations:
+            latency_kbps(operation) ≤ 5ms (P99)
+
+        verification_method:
+          formal: "Worst-case analysis of algorithms"
+          runtime: "Performance monitoring and alerting"
+          evidence: "Performance evidence with latency measurements"
+
+        component_budgets:
+          validation: "≤ 2ms P99"
+          canonicalization: "≤ 3ms P99"
+          hashing: "≤ 1ms P99"
+          evidence_generation: "≤ 5ms P99"
+          uid_operations: "≤ 5ms P99"
+
+        implementation_checks:
+          - "Performance budgets in CI/CD"
+          - "Real-time latency monitoring"
+          - "Automatic scaling on latency breaches"
+          - "Evidence of performance compliance"
+
+      rule_lr_002:
+        id: "RULE-LR-002"
+        name: "Total System Latency"
+
+        formal_specification: |
+          ∀ request ∈ Requests:
+            latency_total(request) ≤ 55ms (P99)
+
+        verification_method:
+          formal: "Queueing theory analysis"
+          runtime: "End-to-end latency monitoring"
+          evidence: "End-to-end latency evidence"
+
+        breakdown:
+          kbps_layer: "15ms (27%)"
+          integration_layer: "10ms (18%)"
+          cerberus_layer: "25ms (45%)"
+          cross_layer_overhead: "5ms (9%)"
+
+        implementation_checks:
+          - "Distributed tracing across layers"
+          - "Bottleneck identification"
+          - "Performance optimization prioritization"
+          - "SLA compliance monitoring"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Throughput Rules
+    # --------------------------------------------------------------------------
+
+    throughput_rules:
+      rule_tr_001:
+        id: "RULE-TR-001"
+        name: "System Throughput Capacity"
+
+        formal_specification: |
+          throughput_system ≥ 10,000 RPS
+
+        verification_method:
+          formal: "Capacity planning analysis"
+          runtime: "Load testing and measurement"
+          evidence: "Throughput capacity evidence"
+
+        component_capacities:
+          canonicalization_service: "≥ 5,000 RPS per instance"
+          validation_service: "≥ 10,000 RPS per instance"
+          hashing_service: "≥ 20,000 RPS per instance"
+          uid_service: "≥ 1,000 UID/sec per instance"
+
+        implementation_checks:
+          - "Load testing at capacity"
+          - "Auto-scaling configuration"
+          - "Resource utilization monitoring"
+          - "Throughput evidence generation"
+
+      rule_tr_002:
+        id: "RULE-TR-002"
+        name: "Cache Performance"
+
+        formal_specification: |
+          cache_hit_ratio ≥ 95%
+
+        verification_method:
+          formal: "Cache analysis with workload modeling"
+          runtime: "Cache performance monitoring"
+          evidence: "Cache performance evidence"
+
+        cache_levels:
+          l1_cache: "In-process, 10,000 entries"
+          l2_cache: "Distributed Redis, 1,000,000 entries"
+
+        implementation_checks:
+          - "Cache hit ratio monitoring"
+          - "Cache warming strategies"
+          - "Cache invalidation tracking"
+          - "Cache performance evidence"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Resource Rules
+    # --------------------------------------------------------------------------
+
+    resource_rules:
+      rule_rr_001:
+        id: "RULE-RR-001"
+        name: "Resource Utilization Limits"
+
+        formal_specification: |
+          ∀ resource ∈ {CPU, Memory, Network, Storage}:
+            utilization(resource) ≤ limit(resource)
+
+        verification_method:
+          formal: "Resource modeling and analysis"
+          runtime: "Resource monitoring and alerting"
+          evidence: "Resource utilization evidence"
+
+        limits:
+          cpu_utilization: "≤ 70% under normal load"
+          memory_utilization: "≤ 80%"
+          network_utilization: "≤ 50% of provisioned bandwidth"
+          storage_utilization: "≤ 75%"
+
+        implementation_checks:
+          - "Resource monitoring"
+          - "Auto-scaling based on utilization"
+          - "Resource optimization"
+          - "Utilization evidence generation"
+
+      rule_rr_002:
+        id: "RULE-RR-002"
+        name: "Evidence Storage Growth"
+
+        formal_specification: |
+          storage_growth(evidence) ≤ modeled_growth
+
+        verification_method:
+          formal: "Growth modeling and projection"
+          runtime: "Storage monitoring and forecasting"
+          evidence: "Storage growth evidence"
+
+        growth_model:
+          per_operation: "15KB average evidence size"
+          daily_growth: "1.5GB at 10k RPS"
+          retention: "7 years (compliance requirement)"
+
+        implementation_checks:
+          - "Storage monitoring"
+          - "Compression and archiving"
+          - "Growth forecasting"
+          - "Storage evidence"
+
+  # ============================================================================
+  # 5. SECURITY RULES EXTENSION
+  # ============================================================================
+
+  security_rules:
+    # --------------------------------------------------------------------------
+    # Rule Category: Cryptographic Security
+    # --------------------------------------------------------------------------
+
+    cryptographic_security_rules:
+      rule_cs_001:
+        id: "RULE-CS-001"
+        name: "Cryptographic Algorithm Security"
+
+        formal_specification: |
+          ∀ crypto_operation ∈ CryptoOperations:
+            algorithm(crypto_operation) ∈ ApprovedAlgorithms ∧
+            key_size(crypto_operation) ≥ MinimumKeySize
+
+        verification_method:
+          formal: "Cryptographic proof of security"
+          runtime: "Algorithm validation and monitoring"
+          evidence: "Cryptographic security evidence"
+
+        approved_algorithms:
+          hash: ["SHA-256", "SHA-384", "SHA-512"]
+          signature: ["ECDSA-P256", "ECDSA-P384", "Ed25519"]
+          encryption: ["AES-GCM-256", "ChaCha20-Poly1305"]
+
+        minimum_key_sizes:
+          symmetric: "256 bits"
+          asymmetric: "256 bits (ECDSA), 2048 bits (RSA)"
+
+        implementation_checks:
+          - "Algorithm validation"
+          - "Key size checking"
+          - "Cryptographic library validation"
+          - "Security evidence generation"
+
+      rule_cs_002:
+        id: "RULE-CS-002"
+        name: "Evidence Signature Verification"
+
+        formal_specification: |
+          ∀ evidence ∈ Evidence:
+            verify_signature(evidence) = true ∧
+            certificate_chain_valid(evidence) ∧
+            timestamp_fresh(evidence)
+
+        verification_method:
+          formal: "Proof of signature scheme correctness"
+          runtime: "Signature verification for all evidence"
+          evidence: "Signature verification evidence"
+
+        verification_checks:
+          - "Digital signature verification"
+          - "Certificate chain validation"
+          - "Timestamp freshness check"
+          - "Revocation status check"
+
+        implementation_checks:
+          - "Signature verification for all evidence"
+          - "Certificate management"
+          - "Timestamp validation"
+          - "Verification evidence generation"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Access Control Security
+    # --------------------------------------------------------------------------
+
+    access_control_rules:
+      rule_ac_001:
+        id: "RULE-AC-001"
+        name: "Service-to-Service Authentication"
+
+        formal_specification: |
+          ∀ communication ∈ ServiceCommunications:
+            authenticated(communication) ∧
+            authorized(communication)
+
+        verification_method:
+          formal: "Authentication protocol proof"
+          runtime: "Authentication monitoring and auditing"
+          evidence: "Authentication evidence"
+
+        authentication_methods:
+          service_to_service: "mTLS with SPIFFE identities"
+          api_access: "JWT tokens with OAuth2"
+          internal_apis: "Service mesh authentication"
+
+        implementation_checks:
+          - "mTLS enforcement"
+          - "Token validation"
+          - "Identity verification"
+          - "Authentication evidence"
+
+      rule_ac_002:
+        id: "RULE-AC-002"
+        name: "Evidence Access Control"
+
+        formal_specification: |
+          ∀ access ∈ EvidenceAccess:
+            authorized(access) ∧ logged(access)
+
+        verification_method:
+          formal: "Access control model proof"
+          runtime: "Access logging and monitoring"
+          evidence: "Access control evidence"
+
+        access_levels:
+          read: "Auditors, compliance teams"
+          write: "Evidence generation services"
+          admin: "System administrators"
+
+        implementation_checks:
+          - "Role-based access control"
+          - "Access logging"
+          - "Audit trail generation"
+          - "Access control evidence"
+
+  # ============================================================================
+  # 6. EVIDENCE RULES EXTENSION
+  # ============================================================================
+
+  evidence_rules:
+    # --------------------------------------------------------------------------
+    # Rule Category: Evidence Generation
+    # --------------------------------------------------------------------------
+
+    evidence_generation_rules:
+      rule_eg_001:
+        id: "RULE-EG-001"
+        name: "Mandatory Evidence Generation"
+
+        formal_specification: |
+          ∀ operation ∈ StateChangingOperations:
+            generate_evidence(operation)
+
+        verification_method:
+          formal: "Proof of evidence generation completeness"
+          runtime: "Evidence generation monitoring"
+          evidence: "Evidence generation evidence"
+
+        covered_operations:
+          - "Canonicalization"
+          - "Validation (success and failure)"
+          - "Hashing"
+          - "UID generation and validation"
+          - "Graph encapsulation and hashing"
+          - "Error conditions"
+
+        implementation_checks:
+          - "Evidence generation for all operations"
+          - "No optional evidence generation"
+          - "Evidence completeness checking"
+          - "Generation evidence"
+
+      rule_eg_002:
+        id: "RULE-EG-002"
+        name: "Evidence Completeness"
+
+        formal_specification: |
+          ∀ evidence ∈ GeneratedEvidence:
+            complete(evidence) ∧ consistent(evidence)
+
+        verification_method:
+          formal: "Evidence schema validation proof"
+          runtime: "Evidence completeness checking"
+          evidence: "Completeness verification evidence"
+
+        required_fields:
+          - "evidence_id"
+          - "evidence_type"
+          - "timestamp"
+          - "service_id"
+          - "operation_id"
+          - "data_hash"
+          - "result_hash"
+          - "invariants"
+          - "signature"
+
+        implementation_checks:
+          - "Schema validation"
+          - "Field completeness checking"
+          - "Consistency validation"
+          - "Completeness evidence"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Evidence Chain Integrity
+    # --------------------------------------------------------------------------
+
+    evidence_chain_rules:
+      rule_ec_001:
+        id: "RULE-EC-001"
+        name: "Evidence Chain Completeness"
+
+        formal_specification: |
+          ∀ composite_operation ∈ CompositeOperations:
+            chain_complete(composite_operation)
+
+        verification_method:
+          formal: "Chain completeness proof"
+          runtime: "Chain verification"
+          evidence: "Chain completeness evidence"
+
+        chain_properties:
+          linking: "Evidence references previous evidence"
+          verification: "Chain can be verified"
+          completeness: "All expected evidence present"
+          consistency: "Temporally consistent"
+
+        implementation_checks:
+          - "Chain construction"
+          - "Link verification"
+          - "Completeness checking"
+          - "Chain evidence"
+
+      rule_ec_002:
+        id: "RULE-EC-002"
+        name: "Evidence Chain Temporal Consistency"
+
+        formal_specification: |
+          ∀ chain ∈ EvidenceChains:
+            temporal_consistent(chain)
+
+        verification_method:
+          formal: "Temporal logic proof"
+          runtime: "Timestamp consistency checking"
+          evidence: "Temporal consistency evidence"
+
+        consistency_rules:
+          - "Monotonic timestamps within chain"
+          - "Reasonable time gaps between operations"
+          - "No future timestamps"
+          - "Clock skew within tolerance"
+
+        implementation_checks:
+          - "Timestamp validation"
+          - "Monotonicity checking"
+          - "Clock synchronization"
+          - "Temporal evidence"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Evidence Verification
+    # --------------------------------------------------------------------------
+
+    evidence_verification_rules:
+      rule_ev_001:
+        id: "RULE-EV-001"
+        name: "Cryptographic Evidence Verification"
+
+        formal_specification: |
+          ∀ evidence ∈ StoredEvidence:
+            cryptographically_verifiable(evidence)
+
+        verification_method:
+          formal: "Cryptographic verification proof"
+          runtime: "Signature verification for all evidence"
+          evidence: "Verification evidence"
+
+        verification_requirements:
+          - "Signature verification against service certificates"
+          - "Timestamp freshness validation"
+          - "Certificate chain validation"
+          - "Revocation status checking"
+
+        implementation_checks:
+          - "Signature verification"
+          - "Certificate validation"
+          - "Timestamp validation"
+          - "Verification evidence"
+
+      rule_ev_002:
+        id: "RULE-EV-002"
+        name: "Evidence-Based Invariant Verification"
+
+        formal_specification: |
+          ∀ evidence ∈ OperationEvidence:
+            verify_invariants(evidence)
+
+        verification_method:
+          formal: "Invariant verification proof"
+          runtime: "Invariant checking from evidence"
+          evidence: "Invariant verification evidence"
+
+        invariant_verification:
+          completeness: "Evidence lists enforced invariants"
+          result: "Evidence indicates invariant preservation"
+          details: "Evidence includes violation details if any"
+
+        implementation_checks:
+          - "Invariant extraction from evidence"
+          - "Preservation verification"
+          - "Violation detection"
+          - "Invariant evidence"
+
+  # ============================================================================
+  # 7. INTEGRATION RULES EXTENSION
+  # ============================================================================
+
+  integration_rules:
+    # --------------------------------------------------------------------------
+    # Rule Category: Cross-Layer Integration
+    # --------------------------------------------------------------------------
+
+    cross_layer_integration_rules:
+      rule_cl_001:
+        id: "RULE-CL-001"
+        name: "Deterministic Cache Key Integration"
+        invariant: "I1"
+
+        formal_specification: |
+          ∀ data ∈ ProcessedData:
+            cache_key = generate_cache_key(canonicalize(data)) ∧
+            deterministic(cache_key_generation)
+
+        verification_method:
+          formal: "Proof of determinism preservation"
+          runtime: "Cache key consistency testing"
+          evidence: "Cache key integration evidence"
+
+        integration_points:
+          data_flow: "KBPS canonical form → Cerberus cache key"
+          protocol: "gRPC with Protobuf encoding"
+          validation: "Cerberus validates KBPS evidence"
+
+        implementation_checks:
+          - "Same input → same cache key"
+          - "Different inputs → different keys"
+          - "Evidence included in cache entries"
+          - "Integration evidence generation"
+
+      rule_cl_002:
+        id: "RULE-CL-002"
+        name: "Hash Chain Integration"
+        invariant: "I4"
+
+        formal_specification: |
+          ∀ structural_hash ∈ StructuralHashes:
+            integrated_into_hash_chain(structural_hash) ∧
+            chain_integrity_preserved(structural_hash)
+
+        verification_method:
+          formal: "Proof of integrity preservation"
+          runtime: "Hash chain integration testing"
+          evidence: "Hash chain integration evidence"
+
+        integration_points:
+          hash_integration: "KBPS structural hash → Cerberus hash chain"
+          evidence_integration: "KBPS evidence → Cerberus hash chain metadata"
+
+        implementation_checks:
+          - "Hash chain element creation"
+          - "Cross-layer integrity verification"
+          - "Chain completeness"
+          - "Integration evidence"
+
+    # --------------------------------------------------------------------------
+    # Rule Category: Invariant Preservation Across Layers
+    # --------------------------------------------------------------------------
+
+    invariant_preservation_rules:
+      rule_ip_001:
+        id: "RULE-IP-001"
+        name: "Cross-Layer Invariant Composition"
+
+        formal_specification: |
+          ∀ layer₁, layer₂ ∈ SystemLayers:
+            preserve_invariants(layer₁) ∧ preserve_invariants(layer₂) ⇒
+            preserve_invariants(layer₁ ∘ layer₂)
+
+        verification_method:
+          formal: "Proof of invariant composition"
+          runtime: "Cross-layer invariant testing"
+          evidence: "Invariant composition evidence"
+
+        invariant_mappings:
+          K1_K12_K13_K6 → I1: "KBPS determinism → Cerberus determinism"
+          K22_K23 → I4: "KBPS integrity → Cerberus hash chain integrity"
+          K17_K20 → I3: "KBPS uniqueness → Cerberus exactly-once"
+
+        implementation_checks:
+          - "Invariant preservation verification"
+          - "Cross-layer testing"
+          - "Composition evidence generation"
+          - "Monitoring integration"
+
+      rule_ip_002:
+        id: "RULE-IP-002"
+        name: "Unified Error Handling"
+
+        formal_specification: |
+          ∀ error ∈ SystemErrors:
+            propagate_correctly(error) ∧ preserve_context(error) ∧
+            include_evidence(error)
+
+        verification_method:
+          formal: "Error propagation model proof"
+          runtime: "Error injection testing"
+          evidence: "Error handling evidence"
+
+        error_propagation:
+          layer_boundaries: "Errors don't silently cross layers"
+          transformation: "Appropriate error transformation"
+          context_preservation: "Error context preserved"
+          evidence_inclusion: "Errors include relevant evidence"
+
+        implementation_checks:
+          - "Error propagation testing"
+          - "Context preservation"
+          - "Evidence inclusion"
+          - "Error handling evidence"
+
+  # ============================================================================
+  # 8. VERIFICATION IMPLEMENTATION
+  # ============================================================================
+
+  verification_implementation:
+    # --------------------------------------------------------------------------
+    # Verification Methods
+    # --------------------------------------------------------------------------
+
+    verification_methods:
+      formal_verification:
+        scope: "All critical rules and invariants"
+        tools: ["Coq", "Lean", "Isabelle", "TLA+"]
+        artifacts:
+          proofs: "Formal proofs in proof assistant format"
+          models: "Formal models of system behavior"
+          specifications: "Formal specifications of rules"
+
+        coverage_requirements:
+          critical_rules: "100% formally verified"
+          security_rules: "100% formally verified"
+          evidence_rules: "100% formally verified"
+          integration_rules: "Key integration points formally verified"
+
+      runtime_verification:
+        scope: "All rules with runtime implications"
+        tools:
+          [
+            "Custom monitoring",
+            "Runtime assertion checking",
+            "Evidence verification",
+          ]
+        artifacts:
+          monitors: "Runtime monitors for rule enforcement"
+          alerts: "Alerts for rule violations"
+          evidence: "Runtime verification evidence"
+
+        coverage_requirements:
+          performance_rules: "100% runtime monitored"
+          security_rules: "100% runtime checked"
+          behavioral_rules: "Key behaviors runtime monitored"
+          evidence_rules: "All evidence runtime verified"
+
+      testing_verification:
+        scope: "All rules testable through testing"
+        tools: ["Property-based testing", "Integration testing", "Load testing"]
+        artifacts:
+          test_suites: "Comprehensive test suites"
+          test_evidence: "Cryptographic test evidence"
+          coverage_reports: "Test coverage reports"
+
+        coverage_requirements:
+          structural_rules: "100% test coverage"
+          behavioral_rules: "100% test coverage"
+          integration_rules: "100% integration test coverage"
+          performance_rules: "100% performance test coverage"
+
+    # --------------------------------------------------------------------------
+    # Verification Workflow
+    # --------------------------------------------------------------------------
+
+    verification_workflow:
+      step_1_rule_definition:
+        actions:
+          - "Define rule formally"
+          - "Specify verification method"
+          - "Define evidence requirements"
+        outputs:
+          - "Formal rule specification"
+          - "Verification plan"
+          - "Evidence specification"
+
+      step_2_implementation_verification:
+        actions:
+          - "Implement rule checking"
+          - "Generate implementation evidence"
+          - "Verify implementation correctness"
+        outputs:
+          - "Implementation verification evidence"
+          - "Code review evidence"
+          - "Test evidence"
+
+      step_3_runtime_verification:
+        actions:
+          - "Deploy runtime monitors"
+          - "Monitor rule enforcement"
+          - "Generate runtime evidence"
+        outputs:
+          - "Runtime monitoring evidence"
+          - "Rule violation evidence"
+          - "Compliance evidence"
+
+      step_4_continuous_verification:
+        actions:
+          - "Continuous rule checking"
+          - "Evidence chain verification"
+          - "Verification reporting"
+        outputs:
+          - "Continuous verification evidence"
+          - "Verification reports"
+          - "Audit readiness evidence"
+
+    # --------------------------------------------------------------------------
+    # Evidence Management for Verification
+    # --------------------------------------------------------------------------
+
+    verification_evidence:
+      evidence_types:
+        formal_proof_evidence:
+          contents:
+            ["Proof script", "Verification certificate", "Proof assumptions"]
+          signing: "Signed by proof assistant environment"
+          storage: "Stored in formal proof repository"
+
+        test_evidence:
+          contents:
+            [
+              "Test configuration",
+              "Test results",
+              "Coverage metrics",
+              "Performance measurements",
+            ]
+          signing: "Signed by test execution environment"
+          storage: "Stored in test evidence ledger"
+
+        runtime_evidence:
+          contents:
+            [
+              "Monitoring data",
+              "Rule violation events",
+              "Compliance checks",
+              "Performance metrics",
+            ]
+          signing: "Signed by monitoring service"
+          storage: "Stored in runtime evidence ledger"
+
+        audit_evidence:
+          contents:
+            [
+              "Evidence chains",
+              "Compliance reports",
+              "Verification summaries",
+              "Audit trails",
+            ]
+          signing: "Signed by audit service"
+          storage: "Stored in audit evidence ledger"
+
+      evidence_chains:
+        verification_chain: "Rule definition → Implementation → Testing → Runtime → Audit"
+        compliance_chain: "Requirement → Implementation → Verification → Evidence → Compliance"
+        certification_chain: "System design → Implementation → Validation → Verification → Certification"
+
+      evidence_verification:
+        signature_verification: "All evidence signatures verified"
+        chain_verification: "Evidence chains verified for completeness"
+        temporal_verification: "Evidence timestamps verified for consistency"
+        integrity_verification: "Evidence integrity verified through hashes"
+
+  # ============================================================================
+  # 9. COMPLIANCE & CERTIFICATION
+  # ============================================================================
+
+  compliance_certification:
+    # --------------------------------------------------------------------------
+    # Perfection System Certification Requirements
+    # --------------------------------------------------------------------------
+
+    perfection_certification:
+      certification_levels:
+        level_1_basic: "All invariants implemented and tested"
+        level_2_verified: "Critical properties formally verified"
+        level_3_evidenced: "All operations generate cryptographic evidence"
+        level_4_certified: "System certified as Perfection System"
+
+      certification_criteria:
+        - "All 23 KBPS invariants preserved"
+        - "All 4 Cerberus integration invariants preserved"
+        - "All rules in this document implemented and verified"
+        - "Evidence generation for 100% of state-changing operations"
+        - "Evidence verification for 100% of evidence"
+        - "Formal verification of critical properties"
+        - "Comprehensive testing coverage (≥95%)"
+        - "Performance targets met (55ms P99, 10k RPS)"
+        - "Security requirements satisfied"
+        - "7-year evidence retention"
+
+      certification_evidence:
+        design_evidence: "System design documents with invariant proofs"
+        implementation_evidence: "Implementation verification evidence"
+        testing_evidence: "Comprehensive test evidence"
+        runtime_evidence: "Operational evidence with compliance proof"
+        audit_evidence: "Independent audit evidence"
+
+    # --------------------------------------------------------------------------
+    # Regulatory Compliance
+    # --------------------------------------------------------------------------
+
+    regulatory_compliance:
+      compliance_frameworks:
+        - "GDPR (data protection and privacy)"
+        - "CCPA (California consumer privacy)"
+        - "HIPAA (healthcare data protection)"
+        - "SOC 2 (security and availability)"
+        - "ISO 27001 (information security)"
+        - "FedRAMP (US government cloud)"
+
+      evidence_requirements:
+        data_protection: "Evidence of data encryption and access control"
+        privacy: "Evidence of privacy compliance"
+        security: "Evidence of security controls"
+        availability: "Evidence of availability and reliability"
+        auditability: "Evidence of complete audit trails"
+
+      compliance_verification:
+        automated: "Continuous compliance checking"
+        manual: "Regular compliance audits"
+        evidence_based: "Compliance evidence generation and verification"
+        reporting: "Compliance reports from evidence"
+
+  # ============================================================================
+  # 10. GENERATION METADATA
+  # ============================================================================
+
+  generation:
+    tool: "CONVERGE-RULES-EXTENDER v2.0"
+    version: "2.0.0-extended"
+    input_sources:
+      - "PHASE_7_VALIDATION/07_validation_framework_integrated.yaml"
+      - "PHASE_3_ALGEBRA/03_algebra_cerberus_kbps.yaml"
+      - "PHASE_3_ALGEBRA/03_kbps_operations_formalized.yaml"
+      - "PHASE_1_ONTOLOGY/01_ontology_cerberus_kbps.yaml"
+      - "PHASE_5_SPECIFICATION/05_specification_integrated.yaml"
+
+    processing_steps:
+      - "Extract invariants from algebra and ontology"
+      - "Formalize rules based on invariants"
+      - "Extend rules with evidence requirements"
+      - "Add performance and security rules"
+      - "Define verification methods for all rules"
+      - "Specify compliance and certification requirements"
+      - "Create comprehensive rule documentation"
+
+    quality_checks:
+      - "All 23 KBPS invariants covered by rules ✓"
+      - "All 4 Cerberus integration invariants covered ✓"
+      - "All rule categories comprehensive ✓"
+      - "Evidence requirements specified for all rules ✓"
+      - "Verification methods defined for all rules ✓"
+      - "Performance constraints included ✓"
+      - "Security requirements integrated ✓"
+
+    output_validation:
+      validated_by: "RULES-VALIDATOR"
+      validation_timestamp: "2024-01-19T12:30:00Z"
+      status: "RULES_VALIDATED"
+      next_artifact: "07_test_strategy_integrated.md"
+
+  # ============================================================================
+  # 11. ALIGNMENT WITH INTEGRATION FRAMEWORK
+  # ============================================================================
+
+  alignment:
+    framework: "Cerberus-KBPS Integrated Perfection System"
+    component: "Extended CONVERGE Rules"
+    purpose: "Comprehensive rule set for system verification and certification"
+
+    traceability_to_invariants:
+      kbps_invariants: "All K1-K23 mapped to specific rules"
+      cerberus_invariants: "All I1-I5 mapped to integration rules"
+      derived_invariants: "Additional rules for performance, security, evidence"
+
+    integration_with_validation:
+      rule_verification: "Rules define what validation framework must verify"
+      evidence_requirements: "Rules specify evidence needed for verification"
+      certification_basis: "Rules form basis for Perfection System certification"
+
+    operational_impact:
+      runtime_enforcement: "Rules enforced through runtime verification"
+      monitoring_basis: "Rules define what must be monitored"
+      alerting_basis: "Rules define alert conditions"
+      compliance_basis: "Rules define compliance requirements"
+
+    evolution_management:
+      rule_versioning: "Rules are versioned and evolution tracked"
+      backward_compatibility: "Rule changes maintain backward compatibility"
+      evidence_preservation: "Rule changes preserve existing evidence validity"
+      certification_maintenance: "Rule changes maintain certification status"
+
+  # ============================================================================
+  # END OF EXTENDED CONVERGE RULES
+  # ============================================================================

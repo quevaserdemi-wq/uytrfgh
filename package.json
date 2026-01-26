@@ -1,0 +1,34 @@
+{
+  "name": "omega-system",
+  "version": "1.0.0",
+  "description": "Ω-Core system with formal verification and evidence hashing",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "omega-verify": "dist/cli/verify_omega.js",
+    "omega-certify": "dist/cli/certify.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "verify": "node --enable-source-maps dist/cli/verify_omega.js",
+    "verify:seed": "OMEGA_VERIFY_SEED=12345 npm run verify",
+    "verify:ci": "CI=true npm run verify",
+    "verify:full": "for seed in 42 31415 271828 141421 161803; do echo \"=== Seed: $seed ===\"; OMEGA_VERIFY_SEED=$seed npm run verify; echo \"\"; done",
+    "test:determinism": "npm run verify:seed 42 && npm run verify:seed 42 && npm run verify:seed 42",
+    "test:purity": "npm run verify -- --purity-only",
+    "test:system-root": "node --enable-source-maps dist/system/system_root_test.js",
+    "test:trade-executor": "node --enable-source-maps dist/execution/trade_executor_test.js",
+    "benchmark": "node dist/cli/benchmark.js",
+    "start": "node dist/server.js",
+    "certify": "node dist/cli/certify.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "@types/node": "^20.11.5",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0"
+  }
+}

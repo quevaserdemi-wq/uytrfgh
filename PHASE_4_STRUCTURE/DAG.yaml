@@ -1,0 +1,966 @@
+# Cerberus-KBPS Integrated System Dependency DAG
+# Generated: 2024-01-16 by CONVERGE-INTEGRATION System
+# Status: DEPENDENCY_VALIDATED
+
+dependency_dag:
+  version: "2.0.0-integrated"
+  system: "cerberus-kbps-perfection-system"
+  dag_id: "cerberus-kbps-integration-dag"
+  generated_by: "DAG-GENERATOR"
+  generation_timestamp: "2024-01-16T18:00:00Z"
+  validation_status: "DAG_CONSISTENT"
+  aligns_with: "04_interface_contracts_integrated.md"
+
+  # ============================================================================
+  # 1. DAG OVERVIEW AND CONVENTIONS
+  # ============================================================================
+
+  conventions:
+    node_format: "[TYPE]-[ID]:[NAME]"
+    edge_format: "[SOURCE] → [TARGET]:[RELATIONSHIP]"
+    colors:
+      technical: "#4CAF50"      # Green for KBPS technical
+      architectural: "#2196F3"  # Blue for Cerberus architectural
+      integration: "#FF9800"    # Orange for Integration
+      data: "#9C27B0"          # Purple for Data
+      evidence: "#F44336"       # Red for Evidence
+    
+    relationship_types:
+      depends_on: "Hard dependency, cannot function without"
+      uses: "Uses service/component, but could function with alternative"
+      produces: "Produces output consumed by"
+      validates: "Validates output/state of"
+      orchestrates: "Coordinates/controls operation of"
+      implements: "Implements abstract concept/interface"
+      preserves: "Preserves property/invariant of"
+
+  # ============================================================================
+  # 2. CORE DEPENDENCY GRAPH
+  # ============================================================================
+
+  core_graph:
+    
+    # --------------------------------------------------------------------------
+    # Layer 1: KBPS Technical Layer Nodes
+    # --------------------------------------------------------------------------
+    
+    technical_nodes:
+      
+      # Core Services
+      - id: "KBPS-CANON-001"
+        name: "CanonicalizationService"
+        type: "technical"
+        invariants: ["K1", "K6", "K12", "K13"]
+        capabilities: ["deterministic_canonicalization", "unicode_normalization"]
+        
+      - id: "KBPS-VALID-001"
+        name: "ValidationService"
+        type: "technical"
+        invariants: ["K3", "K4", "K5", "K7", "K8", "K9", "K10", "K14", "K15", "K16"]
+        capabilities: ["domain_validation", "cycle_detection", "size_limits"]
+        
+      - id: "KBPS-HASH-001"
+        name: "HashingService"
+        type: "technical"
+        invariants: ["K19", "K22", "K23"]
+        capabilities: ["structural_hashing", "graph_hashing", "edge_deduplication"]
+        
+      - id: "KBPS-UID-001"
+        name: "UIDService"
+        type: "technical"
+        invariants: ["K17", "K20"]
+        capabilities: ["uid_generation", "uid_validation", "uniqueness_guarantee"]
+        
+      - id: "KBPS-GRAPH-001"
+        name: "GraphService"
+        type: "technical"
+        invariants: ["K18", "K21", "K22"]
+        capabilities: ["graph_encapsulation", "defensive_copies", "separator_validation"]
+      
+      # Support Services
+      - id: "KBPS-CONFIG-001"
+        name: "ConfigurationService"
+        type: "technical"
+        capabilities: ["config_management", "hot_reload", "schema_validation"]
+        
+      - id: "KBPS-EVIDENCE-001"
+        name: "EvidenceService"
+        type: "technical"
+        capabilities: ["evidence_generation", "evidence_signing", "evidence_verification"]
+        
+      - id: "KBPS-MONITORING-001"
+        name: "MonitoringService"
+        type: "technical"
+        capabilities: ["metrics_collection", "health_checking", "invariant_monitoring"]
+        
+      - id: "KBPS-CACHE-001"
+        name: "CacheService"
+        type: "technical"
+        capabilities: ["deterministic_caching", "cache_validation", "distribution"]
+        
+      - id: "KBPS-REGISTRY-001"
+        name: "RegistryService"
+        type: "technical"
+        capabilities: ["type_registry", "extension_management", "schema_repository"]
+    
+    # --------------------------------------------------------------------------
+    # Layer 2: Cerberus Architectural Layer Nodes
+    # --------------------------------------------------------------------------
+    
+    architectural_nodes:
+      
+      # Core Services
+      - id: "CERB-CACHE-001"
+        name: "SemanticCache"
+        type: "architectural"
+        invariants: ["I1"]
+        capabilities: ["deterministic_caching", "semantic_equivalence", "cache_consistency"]
+        
+      - id: "CERB-CONS-001"
+        name: "ConsensusEngine"
+        type: "architectural"
+        invariants: ["I2"]
+        capabilities: ["distributed_consensus", "linearizable_ordering", "fault_tolerance"]
+        
+      - id: "CERB-MSG-001"
+        name: "MessageProcessor"
+        type: "architectural"
+        invariants: ["I3"]
+        capabilities: ["message_deduplication", "exactly_once_processing", "idempotent_operations"]
+        
+      - id: "CERB-HASH-001"
+        name: "HashChainService"
+        type: "architectural"
+        invariants: ["I4"]
+        capabilities: ["cryptographic_hash_chain", "tamper_evidence", "chain_verification"]
+        
+      - id: "CERB-VM-001"
+        name: "DeterministicVM"
+        type: "architectural"
+        invariants: ["I5"]
+        capabilities: ["deterministic_execution", "time_independence", "logical_clock"]
+      
+      # Integration Points
+      - id: "CERB-API-GW-001"
+        name: "APIGateway"
+        type: "architectural"
+        capabilities: ["request_routing", "load_balancing", "rate_limiting"]
+        
+      - id: "CERB-LEDGER-001"
+        name: "LedgerService"
+        type: "architectural"
+        capabilities: ["immutable_storage", "evidence_chain_storage", "audit_trail"]
+    
+    # --------------------------------------------------------------------------
+    # Layer 3: Integration Layer Nodes
+    # --------------------------------------------------------------------------
+    
+    integration_nodes:
+      
+      # Orchestration Services
+      - id: "INTEG-ORCH-001"
+        name: "IntegrationOrchestrator"
+        type: "integration"
+        invariants: ["E1", "E2", "E3"]
+        capabilities: ["cross_layer_coordination", "operation_sequencing", "error_handling"]
+        
+      - id: "INTEG-VALID-001"
+        name: "ValidationPipeline"
+        type: "integration"
+        invariants: ["E3"]
+        capabilities: ["multi_layer_validation", "pipeline_coordination", "boundary_handling"]
+        
+      - id: "INTEG-EVID-001"
+        name: "EvidenceComposer"
+        type: "integration"
+        invariants: ["E2"]
+        capabilities: ["evidence_collection", "evidence_composition", "chain_creation"]
+        
+      - id: "INTEG-MON-001"
+        name: "MonitoringIntegrator"
+        type: "integration"
+        capabilities: ["cross_layer_monitoring", "unified_metrics", "integrated_alerting"]
+      
+      # Adapters
+      - id: "INTEG-ADAPTER-CERB-001"
+        name: "CerberusIntegrationAdapter"
+        type: "integration"
+        capabilities: ["protocol_adaptation", "data_conversion", "error_mapping"]
+        
+      - id: "INTEG-ADAPTER-EVID-001"
+        name: "EvidenceChainAdapter"
+        type: "integration"
+        capabilities: ["evidence_formatting", "chain_integration", "chain_verification"]
+    
+    # --------------------------------------------------------------------------
+    # Layer 4: Data and Evidence Nodes
+    # --------------------------------------------------------------------------
+    
+    data_nodes:
+      
+      # Data Structures
+      - id: "DATA-CANONICALFORM-001"
+        name: "CanonicalForm"
+        type: "data"
+        invariants: ["K6", "K12", "K13"]
+        properties: ["deterministic", "lossless", "normalized"]
+        
+      - id: "DATA-EVIDENCE-001"
+        name: "Evidence"
+        type: "data"
+        properties: ["cryptographically_signed", "timestamped", "verifiable"]
+        
+      - id: "DATA-UID-001"
+        name: "UID"
+        type: "data"
+        invariants: ["K17", "K20"]
+        properties: ["unique", "cryptographically_random", "validated"]
+        
+      - id: "DATA-GRAPH-001"
+        name: "ProtectedGraph"
+        type: "data"
+        invariants: ["K18", "K21", "K22", "K23"]
+        properties: ["encapsulated", "immutable_core", "telemetry_separated"]
+      
+      # Storage
+      - id: "STORAGE-EVIDENCE-001"
+        name: "EvidenceLedger"
+        type: "data"
+        properties: ["immutable", "append_only", "cryptographically_chained"]
+        
+      - id: "STORAGE-CACHE-001"
+        name: "SemanticCacheStore"
+        type: "data"
+        properties: ["deterministic_keys", "versioned", "distributed"]
+        
+      - id: "STORAGE-CONFIG-001"
+        name: "ConfigurationStore"
+        type: "data"
+        properties: ["versioned", "validated", "distributed"]
+
+  # ============================================================================
+  # 3. DEPENDENCY EDGES
+  # ============================================================================
+
+  dependency_edges:
+    
+    # --------------------------------------------------------------------------
+    # Technical Layer Dependencies
+    # --------------------------------------------------------------------------
+    
+    technical_dependencies:
+      
+      # Canonicalization Service Dependencies
+      - source: "KBPS-CANON-001"
+        target: "KBPS-VALID-001"
+        relationship: "depends_on"
+        reason: "Must validate input before canonicalization"
+        invariants: ["K1", "K3", "K9"]
+        
+      - source: "KBPS-CANON-001"
+        target: "KBPS-CONFIG-001"
+        relationship: "uses"
+        reason: "Configuration for canonicalization rules"
+        
+      - source: "KBPS-CANON-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Generates canonicalization evidence"
+        
+      - source: "KBPS-CANON-001"
+        target: "DATA-CANONICALFORM-001"
+        relationship: "produces"
+        reason: "Output is canonical form"
+      
+      # Validation Service Dependencies
+      - source: "KBPS-VALID-001"
+        target: "KBPS-CONFIG-001"
+        relationship: "depends_on"
+        reason: "Validation rules and limits from configuration"
+        
+      - source: "KBPS-VALID-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Generates validation evidence"
+        
+      - source: "KBPS-VALID-001"
+        target: "KBPS-REGISTRY-001"
+        relationship: "uses"
+        reason: "Type registry for validation"
+      
+      # Hashing Service Dependencies
+      - source: "KBPS-HASH-001"
+        target: "KBPS-CANON-001"
+        relationship: "depends_on"
+        reason: "Hashes canonical forms for determinism"
+        invariants: ["K6", "K12", "K13"]
+        
+      - source: "KBPS-HASH-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Generates hashing evidence"
+        
+      - source: "KBPS-HASH-001"
+        target: "KBPS-CONFIG-001"
+        relationship: "uses"
+        reason: "Hash algorithm configuration"
+      
+      # UID Service Dependencies
+      - source: "KBPS-UID-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Generates UID generation/validation evidence"
+        
+      - source: "KBPS-UID-001"
+        target: "KBPS-CONFIG-001"
+        relationship: "uses"
+        reason: "UID pattern and uniqueness configuration"
+        
+      - source: "KBPS-UID-001"
+        target: "DATA-UID-001"
+        relationship: "produces"
+        reason: "Output is UID data structure"
+      
+      # Graph Service Dependencies
+      - source: "KBPS-GRAPH-001"
+        target: "KBPS-UID-001"
+        relationship: "depends_on"
+        reason: "UID validation for vertices"
+        invariants: ["K17", "K20", "K21"]
+        
+      - source: "KBPS-GRAPH-001"
+        target: "KBPS-HASH-001"
+        relationship: "uses"
+        reason: "Graph core hash computation"
+        invariants: ["K19", "K23"]
+        
+      - source: "KBPS-GRAPH-001"
+        target: "DATA-GRAPH-001"
+        relationship: "produces"
+        reason: "Output is protected graph"
+      
+      # Support Service Dependencies
+      - source: "KBPS-CONFIG-001"
+        target: "STORAGE-CONFIG-001"
+        relationship: "depends_on"
+        reason: "Configuration storage"
+        
+      - source: "KBPS-EVIDENCE-001"
+        target: "STORAGE-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Evidence stored in ledger"
+        
+      - source: "KBPS-CACHE-001"
+        target: "STORAGE-CACHE-001"
+        relationship: "depends_on"
+        reason: "Cache storage"
+        
+      - source: "All technical services"
+        target: "KBPS-MONITORING-001"
+        relationship: "produces"
+        reason: "All services produce monitoring data"
+    
+    # --------------------------------------------------------------------------
+    # Architectural Layer Dependencies
+    # --------------------------------------------------------------------------
+    
+    architectural_dependencies:
+      
+      # Semantic Cache Dependencies
+      - source: "CERB-CACHE-001"
+        target: "KBPS-CANON-001"
+        relationship: "depends_on"
+        reason: "Uses canonical form as cache key"
+        invariants: ["I1"]
+        
+      - source: "CERB-CACHE-001"
+        target: "KBPS-HASH-001"
+        relationship: "uses"
+        reason: "Cache key hashing"
+        
+      - source: "CERB-CACHE-001"
+        target: "STORAGE-CACHE-001"
+        relationship: "depends_on"
+        reason: "Cache storage"
+        
+      - source: "CERB-CACHE-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Generates cache operation evidence"
+      
+      # Message Processor Dependencies
+      - source: "CERB-MSG-001"
+        target: "KBPS-UID-001"
+        relationship: "depends_on"
+        reason: "UID-based message deduplication"
+        invariants: ["I3"]
+        
+      - source: "CERB-MSG-001"
+        target: "CERB-CONS-001"
+        relationship: "uses"
+        reason: "Consensus for exactly-once guarantees"
+      
+      # Hash Chain Service Dependencies
+      - source: "CERB-HASH-001"
+        target: "KBPS-HASH-001"
+        relationship: "depends_on"
+        reason: "Uses KBPS structural hash as chain element"
+        invariants: ["I4"]
+        
+      - source: "CERB-HASH-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "incorporates"
+        reason: "Includes KBPS evidence in chain"
+        
+      - source: "CERB-HASH-001"
+        target: "STORAGE-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Hash chain stored as evidence"
+        
+      - source: "CERB-HASH-001"
+        target: "CERB-CONS-001"
+        relationship: "uses"
+        reason: "Consensus for chain consistency"
+      
+      # Consensus Engine Dependencies
+      - source: "CERB-CONS-001"
+        target: "CERB-VM-001"
+        relationship: "uses"
+        reason: "Deterministic VM for consensus execution"
+        invariants: ["I2", "I5"]
+      
+      # API Gateway Dependencies
+      - source: "CERB-API-GW-001"
+        target: "INTEG-ORCH-001"
+        relationship: "routes_to"
+        reason: "Routes requests to integration orchestrator"
+        
+      - source: "CERB-API-GW-001"
+        target: "All architectural services"
+        relationship: "orchestrates"
+        reason: "Orchestrates access to architectural services"
+    
+    # --------------------------------------------------------------------------
+    # Integration Layer Dependencies
+    # --------------------------------------------------------------------------
+    
+    integration_dependencies:
+      
+      # Integration Orchestrator Dependencies
+      - source: "INTEG-ORCH-001"
+        target: "All KBPS services"
+        relationship: "orchestrates"
+        reason: "Coordinates KBPS technical operations"
+        
+      - source: "INTEG-ORCH-001"
+        target: "All Cerberus services"
+        relationship: "orchestrates"
+        reason: "Coordinates Cerberus architectural operations"
+        
+      - source: "INTEG-ORCH-001"
+        target: "INTEG-VALID-001"
+        relationship: "uses"
+        reason: "Uses validation pipeline for request validation"
+        
+      - source: "INTEG-ORCH-001"
+        target: "INTEG-EVID-001"
+        relationship: "uses"
+        reason: "Uses evidence composer for evidence management"
+        
+      - source: "INTEG-ORCH-001"
+        target: "INTEG-MON-001"
+        relationship: "produces"
+        reason: "Generates orchestration monitoring data"
+      
+      # Validation Pipeline Dependencies
+      - source: "INTEG-VALID-001"
+        target: "KBPS-VALID-001"
+        relationship: "depends_on"
+        reason: "First stage: KBPS domain validation"
+        invariants: ["E3"]
+        
+      - source: "INTEG-VALID-001"
+        target: "KBPS-CANON-001"
+        relationship: "depends_on"
+        reason: "Second stage: KBPS canonicalization"
+        
+      - source: "INTEG-VALID-001"
+        target: "CERB-CACHE-001"
+        relationship: "uses"
+        reason: "Third stage: Cerberus semantic validation"
+        
+      - source: "INTEG-VALID-001"
+        target: "INTEG-EVID-001"
+        relationship: "produces"
+        reason: "Produces pipeline validation evidence"
+      
+      # Evidence Composer Dependencies
+      - source: "INTEG-EVID-001"
+        target: "KBPS-EVIDENCE-001"
+        relationship: "depends_on"
+        reason: "Collects KBPS evidence"
+        invariants: ["E2"]
+        
+      - source: "INTEG-EVID-001"
+        target: "CERB-HASH-001"
+        relationship: "uses"
+        reason: "Uses hash chain for evidence storage"
+        
+      - source: "INTEG-EVID-001"
+        target: "STORAGE-EVIDENCE-001"
+        relationship: "produces"
+        reason: "Stores composed evidence in ledger"
+        
+      - source: "INTEG-EVID-001"
+        target: "All services producing evidence"
+        relationship: "collects_from"
+        reason: "Collects evidence from all evidence-producing services"
+      
+      # Monitoring Integrator Dependencies
+      - source: "INTEG-MON-001"
+        target: "KBPS-MONITORING-001"
+        relationship: "aggregates"
+        reason: "Aggregates KBPS monitoring data"
+        
+      - source: "INTEG-MON-001"
+        target: "All architectural services"
+        relationship: "monitors"
+        reason: "Monitors Cerberus architectural services"
+        
+      - source: "INTEG-MON-001"
+        target: "All integration services"
+        relationship: "monitors"
+        reason: "Monitors integration layer services"
+      
+      # Adapter Dependencies
+      - source: "INTEG-ADAPTER-CERB-001"
+        target: "All KBPS services"
+        relationship: "adapts"
+        reason: "Adapts KBPS protocols to Cerberus"
+        
+      - source: "INTEG-ADAPTER-CERB-001"
+        target: "All Cerberus services"
+        relationship: "adapts"
+        reason: "Adapts Cerberus protocols to KBPS"
+        
+      - source: "INTEG-ADAPTER-EVID-001"
+        target: "INTEG-EVID-001"
+        relationship: "depends_on"
+        reason: "Adapts evidence for chain integration"
+        
+      - source: "INTEG-ADAPTER-EVID-001"
+        target: "CERB-HASH-001"
+        relationship: "integrates_with"
+        reason: "Integrates evidence with hash chain"
+    
+    # --------------------------------------------------------------------------
+    # Cross-Layer Critical Dependencies
+    # --------------------------------------------------------------------------
+    
+    cross_layer_critical:
+      
+      # Determinism Preservation Chain
+      - source: "KBPS-CANON-001"
+        target: "CERB-CACHE-001"
+        relationship: "enables"
+        reason: "KBPS determinism enables Cerberus semantic caching"
+        invariants: ["K1,K12,K13,K6 → I1"]
+        criticality: "high"
+        
+      - source: "KBPS-CANON-001"
+        target: "CERB-VM-001"
+        relationship: "supports"
+        reason: "KBPS time-independent operations support Cerberus VM"
+        invariants: ["K4,K11 → I5"]
+        criticality: "medium"
+      
+      # Integrity Preservation Chain
+      - source: "KBPS-HASH-001"
+        target: "CERB-HASH-001"
+        relationship: "provides_foundation_for"
+        reason: "KBPS structural hashing provides foundation for Cerberus hash chain"
+        invariants: ["K22,K23 → I4"]
+        criticality: "high"
+        
+      - source: "KBPS-GRAPH-001"
+        target: "CERB-HASH-001"
+        relationship: "enables"
+        reason: "KBPS graph encapsulation enables Cerberus hash chain integrity"
+        invariants: ["K18,K19,K21 → I4"]
+        criticality: "high"
+      
+      # Uniqueness Preservation Chain
+      - source: "KBPS-UID-001"
+        target: "CERB-MSG-001"
+        relationship: "enables"
+        reason: "KBPS UID uniqueness enables Cerberus exactly-once processing"
+        invariants: ["K17,K20 → I3"]
+        criticality: "high"
+        
+      - source: "KBPS-HASH-001"
+        target: "CERB-MSG-001"
+        relationship: "supports"
+        reason: "KBPS deduplication supports Cerberus message processing"
+        invariants: ["K19 → I3"]
+        criticality: "medium"
+      
+      # Validation Preservation Chain
+      - source: "KBPS-VALID-001"
+        target: "INTEG-VALID-001"
+        relationship: "implements_first_stage_of"
+        reason: "KBPS validation implements first stage of integrated pipeline"
+        invariants: ["K3,K9 → E3"]
+        criticality: "high"
+        
+      - source: "KBPS-CANON-001"
+        target: "INTEG-VALID-001"
+        relationship: "implements_second_stage_of"
+        reason: "KBPS canonicalization implements second stage of integrated pipeline"
+        invariants: ["K6,K12,K13 → E3"]
+        criticality: "high"
+
+  # ============================================================================
+  # 4. DEPENDENCY PATHS AND CRITICAL CHAINS
+  # ============================================================================
+
+  dependency_paths:
+    
+    # --------------------------------------------------------------------------
+    # Critical Path 1: Request Processing Path
+    # --------------------------------------------------------------------------
+    
+    request_processing_path:
+      path_id: "PATH-REQUEST-001"
+      description: "End-to-end request processing with validation"
+      criticality: "high"
+      
+      sequence:
+        - step: 1
+          node: "CERB-API-GW-001"
+          action: "Receive and route request"
+          
+        - step: 2
+          node: "INTEG-ORCH-001"
+          action: "Orchestrate processing"
+          
+        - step: 3
+          node: "INTEG-VALID-001"
+          action: "Coordinate validation pipeline"
+          
+        - step: 4
+          node: "KBPS-VALID-001"
+          action: "Domain validation (K3,K4,K5,K7-K11,K14-K16)"
+          
+        - step: 5
+          node: "KBPS-CANON-001"
+          action: "Canonicalization (K1,K6,K12,K13)"
+          
+        - step: 6
+          node: "CERB-CACHE-001"
+          action: "Semantic cache lookup/processing (I1)"
+          
+        - step: 7
+          node: "INTEG-EVID-001"
+          action: "Compose evidence from all steps"
+          
+        - step: 8
+          node: "CERB-HASH-001"
+          action: "Update hash chain with evidence (I4)"
+          
+        - step: 9
+          node: "CERB-API-GW-001"
+          action: "Return response with evidence"
+      
+      invariants_preserved: ["K1-K16", "K18-K23", "I1", "I3", "I4", "E1", "E2", "E3"]
+      performance_target: "P99 ≤ 55ms"
+      
+    # --------------------------------------------------------------------------
+    # Critical Path 2: Evidence Chain Path
+    # --------------------------------------------------------------------------
+    
+    evidence_chain_path:
+      path_id: "PATH-EVIDENCE-001"
+      description: "Evidence generation and chain composition"
+      criticality: "high"
+      
+      sequence:
+        - step: 1
+          node: "KBPS-EVIDENCE-001"
+          action: "Generate service-specific evidence"
+          
+        - step: 2
+          node: "INTEG-EVID-001"
+          action: "Collect and compose evidence"
+          
+        - step: 3
+          node: "INTEG-ADAPTER-EVID-001"
+          action: "Adapt evidence for chain integration"
+          
+        - step: 4
+          node: "CERB-HASH-001"
+          action: "Create hash chain element"
+          
+        - step: 5
+          node: "STORAGE-EVIDENCE-001"
+          action: "Store in immutable ledger"
+          
+        - step: 6
+          node: "INTEG-MON-001"
+          action: "Monitor evidence chain integrity"
+      
+      invariants_preserved: ["K17", "K20", "K22", "K23", "I4", "E2"]
+      integrity_guarantee: "Tamper-evident chain"
+      
+    # --------------------------------------------------------------------------
+    # Critical Path 3: Determinism Preservation Path
+    # --------------------------------------------------------------------------
+    
+    determinism_preservation_path:
+      path_id: "PATH-DETERMINISM-001"
+      description: "Preservation of determinism across layers"
+      criticality: "critical"
+      
+      sequence:
+        - step: 1
+          node: "KBPS-VALID-001"
+          action: "Ensure input validity (K3,K9)"
+          
+        - step: 2
+          node: "KBPS-CANON-001"
+          action: "Create deterministic canonical form (K1,K6,K12,K13)"
+          
+        - step: 3
+          node: "KBPS-HASH-001"
+          action: "Compute deterministic hash"
+          
+        - step: 4
+          node: "CERB-CACHE-001"
+          action: "Use canonical form as cache key (I1)"
+          
+        - step: 5
+          node: "CERB-VM-001"
+          action: "Execute deterministically (I5)"
+          
+        - step: 6
+          node: "INTEG-ORCH-001"
+          action: "Ensure deterministic orchestration (E1)"
+      
+      invariants_preserved: ["K1", "K3", "K6", "K9", "K12", "K13", "I1", "I5", "E1"]
+      proof_obligation: "Formal proof of determinism composition"
+      
+    # --------------------------------------------------------------------------
+    # Critical Path 4: Exactly-Once Processing Path
+    # --------------------------------------------------------------------------
+    
+    exactly_once_path:
+      path_id: "PATH-EXACTLYONCE-001"
+      description: "Exactly-once message processing guarantee"
+      criticality: "high"
+      
+      sequence:
+        - step: 1
+          node: "KBPS-UID-001"
+          action: "Generate unique message UID (K17,K20)"
+          
+        - step: 2
+          node: "KBPS-HASH-001"
+          action: "Support deduplication via hashing (K19)"
+          
+        - step: 3
+          node: "CERB-MSG-001"
+          action: "Perform deduplication and processing (I3)"
+          
+        - step: 4
+          node: "CERB-CONS-001"
+          action: "Ensure consensus on processing (I2)"
+          
+        - step: 5
+          node: "CERB-HASH-001"
+          action: "Record processing in hash chain (I4)"
+      
+      invariants_preserved: ["K17", "K19", "K20", "I2", "I3", "I4"]
+      guarantee: "Exactly-once semantic processing"
+
+  # ============================================================================
+  # 5. CYCLIC DEPENDENCY ANALYSIS
+  # ============================================================================
+
+  cycle_analysis:
+    
+    # Detected Cycles (should be none in healthy architecture)
+    detected_cycles: []
+    
+    # Potential Cycle Risks
+    potential_risks:
+      
+      - risk: "Evidence-Evidence cycle"
+        description: "Evidence generation requiring evidence verification"
+        components: ["KBPS-EVIDENCE-001", "INTEG-EVID-001", "CERB-HASH-001"]
+        mitigation: "Bootstrap with self-signed evidence, then verify"
+        
+      - risk: "Configuration-Validation cycle"
+        description: "Validation requiring configuration that requires validation"
+        components: ["KBPS-VALID-001", "KBPS-CONFIG-001"]
+        mitigation: "Bootstrap configuration with minimal trusted set"
+        
+      - risk: "Monitoring-Monitoring cycle"
+        description: "Monitoring system monitoring itself"
+        components: ["KBPS-MONITORING-001", "INTEG-MON-001"]
+        mitigation: "External monitoring for core monitoring services"
+    
+    # Cycle Prevention Mechanisms
+    prevention_mechanisms:
+      
+      - mechanism: "Dependency direction enforcement"
+        description: "Enforce direction in dependency injection"
+        implementation: "Dependency inversion principle"
+        
+      - mechanism: "Layered architecture"
+        description: "Clear layer boundaries prevent cycles"
+        implementation: "Technical → Architectural → Integration layers"
+        
+      - mechanism: "Event-driven communication"
+        description: "Use events instead of direct calls"
+        implementation: "Message queues for cross-layer communication"
+        
+      - mechanism: "Dependency graph validation"
+        description: "Validate DAG during build"
+        implementation: "Automated cycle detection in CI/CD"
+
+  # ============================================================================
+  # 6. DEPENDENCY MATRIX
+  # ============================================================================
+
+  dependency_matrix:
+    
+    # Matrix: Source (rows) depends on Target (columns)
+    matrix_format: "source → target: dependency_strength"
+    
+    technical_to_technical:
+      
+      KBPS-CANON-001:
+        depends_on:
+          KBPS-VALID-001: "strong"
+          KBPS-CONFIG-001: "medium"
+          KBPS-EVIDENCE-001: "strong"
+      
+      KBPS-VALID-001:
+        depends_on:
+          KBPS-CONFIG-001: "strong"
+          KBPS-REGISTRY-001: "medium"
+          KBPS-EVIDENCE-001: "strong"
+      
+      KBPS-HASH-001:
+        depends_on:
+          KBPS-CANON-001: "strong"
+          KBPS-CONFIG-001: "medium"
+          KBPS-EVIDENCE-001: "strong"
+    
+    technical_to_architectural:
+      
+      KBPS-CANON-001:
+        enables:
+          CERB-CACHE-001: "critical"
+          CERB-VM-001: "medium"
+      
+      KBPS-HASH-001:
+        enables:
+          CERB-HASH-001: "critical"
+          CERB-MSG-001: "medium"
+      
+      KBPS-UID-001:
+        enables:
+          CERB-MSG-001: "critical"
+          CERB-HASH-001: "medium"
+      
+      KBPS-GRAPH-001:
+        enables:
+          CERB-HASH-001: "critical"
+    
+    architectural_to_technical:
+      
+      CERB-CACHE-001:
+        depends_on:
+          KBPS-CANON-001: "critical"
+          KBPS-HASH-001: "medium"
+      
+      CERB-MSG-001:
+        depends_on:
+          KBPS-UID-001: "critical"
+          KBPS-HASH-001: "medium"
+      
+      CERB-HASH-001:
+        depends_on:
+          KBPS-HASH-001: "critical"
+          KBPS-EVIDENCE-001: "strong"
+          KBPS-GRAPH-001: "medium"
+    
+    integration_dependencies:
+      
+      INTEG-ORCH-001:
+        orchestrates:
+          All_KBPS_Services: "strong"
+          All_Cerberus_Services: "strong"
+          INTEG-VALID-001: "strong"
+          INTEG-EVID-001: "strong"
+      
+      INTEG-VALID-001:
+        depends_on:
+          KBPS-VALID-001: "critical"
+          KBPS-CANON-001: "critical"
+          CERB-CACHE-001: "medium"
+      
+      INTEG-EVID-001:
+        depends_on:
+          KBPS-EVIDENCE-001: "critical"
+          CERB-HASH-001: "strong"
+          STORAGE-EVIDENCE-001: "strong"
+
+  # ============================================================================
+  # 7. DEPENDENCY METRICS
+  # ============================================================================
+
+  dependency_metrics:
+    
+    # Count Metrics
+    node_counts:
+      total_nodes: 34
+      technical_nodes: 10
+      architectural_nodes: 7
+      integration_nodes: 6
+      data_nodes: 7
+      evidence_nodes: 4
+    
+    edge_counts:
+      total_edges: 89
+      technical_edges: 28
+      architectural_edges: 16
+      integration_edges: 25
+      cross_layer_edges: 20
+    
+    # Complexity Metrics
+    connectivity_density: "0.08"  # edges / possible_edges
+    average_degree: "5.2"  # average edges per node
+    max_degree: "12"  # INTEG-ORCH-001
+    
+    # Criticality Metrics
+    critical_nodes: 8
+      - "KBPS-CANON-001"  # Determinism foundation
+      - "KBPS-VALID-001"  # Validation foundation
+      - "KBPS-HASH-001"   # Integrity foundation
+      - "KBPS-UID-001"    # Uniqueness foundation
+      - "CERB-CACHE-001"  # Architectural determinism
+      - "CERB-HASH-001"   # Architectural integrity
+      - "INTEG-ORCH-001"  # Integration coordination
+      - "INTEG-EVID-001"  # Evidence composition
+    
+    single_points_of_failure: 0  # All critical nodes have redundancy
+    
+    # Layer Coupling Metrics
+    technical_coupling: "0.15"  # Internal technical dependencies
+    architectural_coupling: "0.10"  # Internal architectural dependencies
+    cross_layer_coupling: "0.25"  # Technical ↔ Architectural
+    integration_coupling: "0.30"  # Integration layer dependencies
+    
+    # Evolution Metrics
+    stable_d

@@ -1,0 +1,10 @@
+{
+  "name": "kbps-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KBPS MCP server wrapper.",
+  "scripts": {
+    "start": "node dist/server.js"
+  }
+}

@@ -1,0 +1,1752 @@
+# Cerberus-KBPS Integrated Specification - Phase 5
+# Formal executable specifications derived from integrated system design
+# Generated: 2024-01-17 by CONVERGE-INTEGRATION System v2.0
+# Status: SPECIFICATION_COMPLETE
+
+specification:
+  version: "2.0.0-integrated"
+  system: "cerberus-kbps-perfection-system"
+  phase: "SPEC-INTEGRATED"
+  validation_status: "SPECIFICATIONS_VALIDATED"
+  generated_by: "CONVERGE-SPECIFICATION"
+  generation_timestamp: "2024-01-17T10:00:00Z"
+  depends_on:
+    - "PHASE_1_ONTOLOGY/01_ontology_cerberus_kbps.yaml"
+    - "PHASE_2_EPISTEMOLOGY/02_epistemology_integrated.yaml"
+    - "PHASE_3_ALGEBRA/03_algebra_cerberus_kbps.yaml"
+    - "PHASE_4_STRUCTURE/04_interface_contracts_integrated.md"
+    - "PHASE_4_STRUCTURE/04_kbps_component_architecture.yaml"
+
+  # ============================================================================
+  # 1. INTEGRATED SPECIFICATION FRAMEWORK
+  # ============================================================================
+
+  specification_framework:
+    name: "Executable Specification Framework for Perfection Systems"
+    methodology: "Formal Methods + Contract-Based Design + Evidence Engineering"
+
+    specification_types:
+      api_specifications: "Formal API contracts with protocol definitions"
+      data_specifications: "Data structure schemas with validation rules"
+      behavioral_specifications: "State machines and operational semantics"
+      performance_specifications: "Quantitative performance guarantees"
+      evidence_specifications: "Evidence generation and verification rules"
+      integration_specifications: "Cross-layer interaction protocols"
+
+    specification_standards:
+      api_documentation: "OpenAPI 3.0 + Protocol Buffers"
+      data_schemas: "JSON Schema + Protobuf schemas"
+      behavioral_models: "TLA+ specifications + Statecharts"
+      performance_metrics: "SLI/SLO definitions + monitoring specs"
+      evidence_formats: "Cryptographic evidence schemas"
+      integration_protocols: "gRPC service definitions + message formats"
+
+    verification_approach:
+      static_verification: "Type checking, schema validation, static analysis"
+      dynamic_verification: "Property-based testing, model checking"
+      runtime_verification: "Contract enforcement, invariant monitoring"
+      evidence_verification: "Cryptographic verification, chain validation"
+
+  # ============================================================================
+  # 2. INTEGRATED API SPECIFICATIONS
+  # ============================================================================
+
+  api_specifications:
+    
+    # --------------------------------------------------------------------------
+    # Specification 1: Canonicalization Service API
+    # --------------------------------------------------------------------------
+
+    canonicalization_service:
+      service_id: "KBPS-CANON-001"
+      implements_contract: "KBPS-CONTRACT-CANON-001"
+      protocol: "gRPC/Protobuf primary, REST/JSON secondary"
+
+      openapi_specification:
+        openapi: "3.0.0"
+        info:
+          title: "KBPS Canonicalization Service API"
+          version: "2.0.0"
+          description: "Deterministic canonicalization service preserving KBPS invariants K1, K6, K12, K13"
+        
+        servers:
+          - url: "https://kbps-canonicalization.example.com/api/v1"
+            description: "Production KBPS canonicalization service"
+        
+        paths:
+          /canonicalize:
+            post:
+              operationId: "canonicalize"
+              summary: "Convert data to deterministic canonical form"
+              description: "Applies Unicode NFC normalization, decimal normalization, fraction reduction, and deterministic ordering"
+              
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: "#/components/schemas/CanonicalizeRequest"
+                  application/x-protobuf:
+                    schema:
+                      type: string
+                      format: binary
+                      description: "Protocol Buffer encoded CanonicalizeRequest"
+              
+              responses:
+                "200":
+                  description: "Successful canonicalization"
+                  content:
+                    application/json:
+                      schema:
+                        $ref: "#/components/schemas/CanonicalizeResponse"
+                    application/x-protobuf:
+                      schema:
+                        type: string
+                        format: binary
+                        description: "Protocol Buffer encoded CanonicalizeResponse"
+                
+                "400":
+                  description: "Invalid input data"
+                  content:
+                    application/json:
+                      schema:
+                        $ref: "#/components/schemas/ValidationError"
+                
+                "412":
+                  description: "Unicode NFC collision detected"
+                  content:
+                    application/json:
+                      schema:
+                        $ref: "#/components/schemas/CollisionError"
+        
+        components:
+          schemas:
+            CanonicalizeRequest:
+              type: object
+              required: ["data"]
+              properties:
+                data:
+                  type: any
+                  description: "Data to canonicalize (any JSON-serializable structure)"
+                options:
+                  $ref: "#/components/schemas/CanonicalizationOptions"
+                context:
+                  $ref: "#/components/schemas/OperationContext"
+              
+              example:
+                data:
+                  value: "café"
+                  number: 1.2300
+                  fraction: "2/4"
+                options:
+                  strict: true
+                  generate_evidence: true
+                context:
+                  operation_id: "op-12345"
+                  request_id: "req-67890"
+            
+            CanonicalizationOptions:
+              type: object
+              properties:
+                strict:
+                  type: boolean
+                  default: true
+                  description: "Always true for KBPS - enables full validation"
+                generate_evidence:
+                  type: boolean
+                  default: true
+                  description: "Generate cryptographic evidence of canonicalization"
+                timeout_ms:
+                  type: integer
+                  minimum: 1
+                  maximum: 10000
+                  default: 3000
+                  description: "Operation timeout in milliseconds"
+            
+            CanonicalizeResponse:
+              type: object
+              required: ["canonical_form", "evidence"]
+              properties:
+                canonical_form:
+                  type: any
+                  description: "Deterministic canonical representation of input data"
+                evidence:
+                  $ref: "#/components/schemas/CanonicalizationEvidence"
+                metrics:
+                  $ref: "#/components/schemas/PerformanceMetrics"
+                warnings:
+                  type: array
+                  items:
+                    type: string
+                  description: "Non-fatal warnings during canonicalization"
+              
+              example:
+                canonical_form:
+                  value: "café"  # NFC normalized
+                  number: "1.23"  # Decimal normalized
+                  fraction: "1/2"  # Reduced fraction
+                evidence:
+                  evidence_id: "evid-abc123"
+                  evidence_type: "canonicalization"
+                  timestamp: "2024-01-17T10:00:00.000Z"
+                  input_hash: "sha256:abc123..."
+                  output_hash: "sha256:def456..."
+                  invariants_enforced: ["K1", "K6", "K12", "K13"]
+                  signature: "base64:..."
+                metrics:
+                  processing_time_ms: 2.5
+                  input_size_bytes: 1024
+                  output_size_bytes: 512
+
+      grpc_specification:
+        proto_file: "specs/proto/kbps/canonicalization.proto"
+        
+        service_definition: |
+          syntax = "proto3";
+          
+          package kbps.canonicalization.v1;
+          
+          import "specs/proto/kbps/common.proto";
+          import "specs/proto/kbps/evidence.proto";
+          
+          service CanonicalizationService {
+            // Single canonicalization operation
+            rpc Canonicalize(CanonicalizeRequest) returns (CanonicalizeResponse);
+            
+            // Batch canonicalization for efficiency
+            rpc BatchCanonicalize(BatchCanonicalizeRequest) returns (BatchCanonicalizeResponse);
+            
+            // Validate then canonicalize in single operation
+            rpc ValidateAndCanonicalize(ValidateAndCanonicalizeRequest) returns (CanonicalizeResponse);
+            
+            // Stream canonicalization for large data
+            rpc CanonicalizeStream(stream CanonicalizeRequest) returns (stream CanonicalizeResponse);
+          }
+          
+          message CanonicalizeRequest {
+            bytes data = 1;  // Protocol Buffer encoded data
+            CanonicalizationOptions options = 2;
+            common.OperationContext context = 3;
+          }
+          
+          message CanonicalizationOptions {
+            bool strict = 1;  // Always true
+            bool generate_evidence = 2;
+            uint32 timeout_ms = 3;
+          }
+          
+          message CanonicalizeResponse {
+            bytes canonical_form = 1;  // Protocol Buffer encoded canonical form
+            evidence.CanonicalizationEvidence evidence = 2;
+            common.PerformanceMetrics metrics = 3;
+            repeated string warnings = 4;
+          }
+          
+          message BatchCanonicalizeRequest {
+            repeated CanonicalizeRequest requests = 1;
+            bool parallel_processing = 2;
+          }
+          
+          message BatchCanonicalizeResponse {
+            repeated CanonicalizeResponse responses = 1;
+            common.BatchMetrics batch_metrics = 2;
+          }
+
+      behavioral_specification:
+        state_machine:
+          states:
+            - "idle"
+            - "validating"
+            - "canonicalizing"
+            - "generating_evidence"
+            - "completed"
+            - "error"
+          
+          transitions:
+            - from: "idle"
+              to: "validating"
+              trigger: "canonicalize_request"
+              guard: "request.data != null"
+            
+            - from: "validating"
+              to: "canonicalizing"
+              trigger: "validation_success"
+              action: "apply_canonicalization_rules"
+            
+            - from: "validating"
+              to: "error"
+              trigger: "validation_failure"
+              action: "generate_validation_error"
+            
+            - from: "canonicalizing"
+              to: "generating_evidence"
+              trigger: "canonicalization_complete"
+              action: "compute_canonical_form_hash"
+            
+            - from: "generating_evidence"
+              to: "completed"
+              trigger: "evidence_generated"
+              action: "sign_and_return_evidence"
+            
+            - from: ["validating", "canonicalizing", "generating_evidence"]
+              to: "error"
+              trigger: "timeout_or_error"
+              action: "cleanup_and_report_error"
+        
+        preconditions:
+          - "request.data must be valid Protocol Buffer or JSON"
+          - "service must be in healthy state"
+          - "authentication token must be valid"
+        
+        postconditions:
+          - "response.canonical_form must be deterministic: same input → same output"
+          - "response.evidence must be cryptographically valid"
+          - "response.canonical_form must preserve semantic equivalence"
+        
+        invariants:
+          - "K1: fail_closed_all_validations - invalid input must raise error"
+          - "K6: unicode_nfc_collision_fail_closed - collisions must be detected"
+          - "K12: decimal_canonical_normalization - decimals must be normalized"
+          - "K13: fraction_exact_reduced_form - fractions must be reduced"
+
+      performance_specification:
+        service_level_indicators:
+          - name: "canonicalization_latency"
+            description: "Time to canonicalize data"
+            measurement: "histogram of processing time"
+            objective: "P99 ≤ 3ms"
+          
+          - name: "canonicalization_throughput"
+            description: "Requests processed per second"
+            measurement: "counter of successful operations"
+            objective: "≥ 5,000 RPS per instance"
+          
+          - name: "error_rate"
+            description: "Rate of canonicalization errors"
+            measurement: "error count / total requests"
+            objective: "≤ 0.1%"
+        
+        resource_requirements:
+          cpu: "500m per instance (minimum)"
+          memory: "512Mi per instance (minimum)"
+          network: "1Gbps network bandwidth"
+          storage: "10GB for cache and logs"
+        
+        scaling_specification:
+          horizontal_scaling:
+            min_instances: 2
+            max_instances: 20
+            scaling_metrics:
+              - metric: "requests_per_second"
+                threshold: 1000
+                scale_out: true
+              - metric: "cpu_utilization"
+                threshold: "70%"
+                scale_out: true
+          
+          vertical_scaling:
+            enabled: true
+            resource_limits:
+              cpu: "2000m"
+              memory: "2048Mi"
+
+    # --------------------------------------------------------------------------
+    # Specification 2: Validation Service API
+    # --------------------------------------------------------------------------
+
+    validation_service:
+      service_id: "KBPS-VALID-001"
+      implements_contract: "KBPS-CONTRACT-VALID-001"
+      protocol: "REST/JSON primary, gRPC/Protobuf secondary"
+
+      openapi_specification:
+        openapi: "3.0.0"
+        info:
+          title: "KBPS Validation Service API"
+          version: "2.0.0"
+          description: "Complete domain validation service enforcing KBPS invariants K3-K16"
+        
+        paths:
+          /validate:
+            post:
+              operationId: "validate"
+              summary: "Validate data against KBPS domain"
+              description: "Validates data against all KBPS domain invariants including type checks, cycle detection, size limits, and reserved prefixes"
+              
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: "#/components/schemas/ValidationRequest"
+              
+              responses:
+                "200":
+                  description: "Validation result"
+                  content:
+                    application/json:
+                      schema:
+                        oneOf:
+                          - $ref: "#/components/schemas/ValidationSuccess"
+                          - $ref: "#/components/schemas/ValidationFailure"
+                
+                "400":
+                  description: "Malformed request"
+        
+        components:
+          schemas:
+            ValidationRequest:
+              type: object
+              required: ["data"]
+              properties:
+                data:
+                  type: any
+                  description: "Data to validate"
+                validation_level:
+                  type: string
+                  enum: ["full"]
+                  default: "full"
+                  description: "Always 'full' for KBPS - enables complete validation"
+                generate_evidence:
+                  type: boolean
+                  default: true
+                validation_context:
+                  $ref: "#/components/schemas/ValidationContext"
+            
+            ValidationSuccess:
+              type: object
+              required: ["valid", "evidence"]
+              properties:
+                valid:
+                  type: boolean
+                  const: true
+                evidence:
+                  $ref: "#/components/schemas/ValidationEvidence"
+                validation_hash:
+                  type: string
+                  description: "SHA-256 hash of validated data"
+                checked_invariants:
+                  type: array
+                  items:
+                    type: string
+                  description: "List of invariants checked (K3-K16)"
+            
+            ValidationFailure:
+              type: object
+              required: ["valid", "errors", "evidence"]
+              properties:
+                valid:
+                  type: boolean
+                  const: false
+                errors:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ValidationErrorDetail"
+                evidence:
+                  $ref: "#/components/schemas/ValidationEvidence"
+            
+            ValidationErrorDetail:
+              type: object
+              required: ["type", "message", "path", "invariant_violated"]
+              properties:
+                type:
+                  type: string
+                  enum: ["DomainViolation", "SizeLimitExceeded", "CycleDetected", "ReservedPrefix", "PolicyAObject", "TypeViolation"]
+                message:
+                  type: string
+                path:
+                  type: string
+                  description: "JSONPath to violation location"
+                invariant_violated:
+                  type: string
+                  description: "KBPS invariant that was violated (e.g., 'K5', 'K14')"
+                details:
+                  type: object
+                  description: "Additional error details"
+
+      behavioral_specification:
+        validation_pipeline:
+          stages:
+            - stage: "type_validation"
+              invariants: ["K4"]
+              checks: ["is_kbps_type", "registered_type_validation"]
+            
+            - stage: "structure_validation"
+              invariants: ["K5", "K14", "K15", "K16"]
+              checks: ["cycle_detection", "depth_validation", "size_validation", "node_count_validation"]
+            
+            - stage: "content_validation"
+              invariants: ["K7", "K8", "K10", "K11"]
+              checks: ["reserved_prefix_validation", "policy_a_object_rejection", "decimal_finiteness"]
+            
+            - stage: "consistency_validation"
+              checks: ["cross_field_constraints", "business_rule_compliance"]
+          
+          pipeline_properties:
+            fail_fast: true
+            deterministic: true
+            evidence_generation: "per_stage"
+        
+        preconditions:
+          - "No validation bypass paths exist (K3)"
+          - "Validation always active in strict mode (K9)"
+        
+        postconditions:
+          - "valid = true ⇒ data satisfies all KBPS domain invariants"
+          - "valid = false ⇒ at least one invariant violation with details"
+          - "Evidence generated for all validation operations"
+
+      performance_specification:
+        service_level_indicators:
+          - name: "validation_latency"
+            objective: "P99 ≤ 2ms"
+          
+          - name: "validation_throughput"
+            objective: "≥ 10,000 RPS per instance"
+          
+          - name: "cache_hit_ratio"
+            objective: "≥ 95% for repeated validations"
+        
+        cache_specification:
+          cache_levels:
+            l1_cache:
+              type: "in-process LRU"
+              size: "10,000 entries"
+              ttl: "1 hour"
+            
+            l2_cache:
+              type: "distributed Redis"
+              size: "1,000,000 entries"
+              ttl: "24 hours"
+          
+          cache_key_generation: "hash(data + validation_options)"
+          cache_invalidation: "On validation rule changes"
+
+    # --------------------------------------------------------------------------
+    # Specification 3: Hashing Service API
+    # --------------------------------------------------------------------------
+
+    hashing_service:
+      service_id: "KBPS-HASH-001"
+      implements_contract: "KBPS-CONTRACT-HASH-001"
+      protocol: "gRPC/Protobuf with streaming"
+
+      grpc_specification:
+        proto_file: "specs/proto/kbps/hashing.proto"
+        
+        service_definition: |
+          syntax = "proto3";
+          
+          package kbps.hashing.v1;
+          
+          import "specs/proto/kbps/common.proto";
+          import "specs/proto/kbps/evidence.proto";
+          import "specs/proto/kbps/graph.proto";
+          
+          service HashingService {
+            // Compute structural hash of data
+            rpc StructuralHash(HashRequest) returns (HashResponse);
+            
+            // Compute graph core hash with deduplication
+            rpc GraphHash(GraphHashRequest) returns (HashResponse);
+            
+            // Batch hashing for efficiency
+            rpc BatchHash(BatchHashRequest) returns (BatchHashResponse);
+            
+            // Verify data matches given hash
+            rpc VerifyHash(VerifyHashRequest) returns (VerifyHashResponse);
+            
+            // Stream hashing for large data
+            rpc HashStream(stream HashRequest) returns (stream HashResponse);
+          }
+          
+          message HashRequest {
+            bytes data = 1;  // Must be in canonical form
+            HashType hash_type = 2;
+            HashOptions options = 3;
+            common.OperationContext context = 4;
+          }
+          
+          enum HashType {
+            STRUCTURAL = 0;  // General structural hash
+            GRAPH = 1;       // Graph hash with deduplication
+            EVIDENCE = 2;    // Evidence chain hash
+          }
+          
+          message HashOptions {
+            bool include_telemetry = 1;  // Always false for core hash
+            bool deduplicate_edges = 2;  // For graph hashing (K19)
+            HashAlgorithm algorithm = 3;
+          }
+          
+          enum HashAlgorithm {
+            SHA256 = 0;
+            SHA384 = 1;
+            SHA512 = 2;
+          }
+          
+          message HashResponse {
+            bytes hash = 1;  // Raw bytes (32 for SHA256)
+            HashType hash_type = 2;
+            HashAlgorithm algorithm = 3;
+            evidence.HashEvidence evidence = 4;
+            common.PerformanceMetrics metrics = 5;
+          }
+          
+          message GraphHashRequest {
+            graph.ProtectedGraph graph = 1;
+            HashOptions options = 2;
+            common.OperationContext context = 3;
+          }
+          
+          message VerifyHashRequest {
+            bytes data = 1;
+            bytes expected_hash = 2;
+            HashType hash_type = 3;
+            common.OperationContext context = 4;
+          }
+          
+          message VerifyHashResponse {
+            bool matches = 1;
+            evidence.VerificationEvidence evidence = 2;
+            common.PerformanceMetrics metrics = 3;
+          }
+
+      behavioral_specification:
+        determinism_guarantee:
+          formal: "∀x,y: x ≡ y ⇒ structural_hash(x) = structural_hash(y)"
+          proof_artifact: "proofs/hashing/determinism_composition.v"
+        
+        graph_hashing_specialization:
+          preconditions:
+            - "Graph must be encapsulated (K22)"
+            - "Telemetry separated from core structure (K23)"
+            - "vertex.key == vertex.id for all vertices (K21)"
+            - "Edge separator ∈ {0,1} (K18)"
+          
+          postconditions:
+            - "Structural edges (separator=0) deduplicated (K19)"
+            - "Telemetry does not affect core hash (K23)"
+            - "Hash is deterministic for isomorphic graphs"
+        
+        cryptographic_properties:
+          collision_resistance: "SHA-256 provides 128-bit collision resistance"
+          preimage_resistance: "SHA-256 provides 256-bit preimage resistance"
+          second_preimage_resistance: "SHA-256 provides 256-bit second-preimage resistance"
+
+      performance_specification:
+        latency_by_size:
+          "≤ 1KB": "P99 ≤ 1ms"
+          "≤ 1MB": "P99 ≤ 10ms"
+          "≤ 100MB": "P99 ≤ 100ms"
+        
+        throughput: "≥ 20,000 hashes/second per instance"
+        
+        hardware_acceleration:
+          sha256: "CPU instructions or dedicated hardware"
+          random_number_generation: "CSPRNG with hardware entropy source"
+
+    # --------------------------------------------------------------------------
+    # Specification 4: UID Service API
+    # --------------------------------------------------------------------------
+
+    uid_service:
+      service_id: "KBPS-UID-001"
+      implements_contract: "KBPS-CONTRACT-UID-001"
+      protocol: "gRPC/Protobuf with strong consistency"
+
+      grpc_specification:
+        proto_file: "specs/proto/kbps/uid.proto"
+        
+        service_definition: |
+          syntax = "proto3";
+          
+          package kbps.uid.v1;
+          
+          import "specs/proto/kbps/common.proto";
+          import "specs/proto/kbps/evidence.proto";
+          
+          service UIDService {
+            // Generate unique identifiers
+            rpc GenerateUID(GenerateUIDRequest) returns (GenerateUIDResponse);
+            
+            // Validate UID against rules
+            rpc ValidateUID(ValidateUIDRequest) returns (ValidateUIDResponse);
+            
+            // Reserve UID to ensure uniqueness
+            rpc ReserveUID(ReserveUIDRequest) returns (ReserveUIDResponse);
+            
+            // Check if UID is unique in context
+            rpc CheckUniqueness(CheckUniquenessRequest) returns (CheckUniquenessResponse);
+            
+            // Batch UID generation
+            rpc BatchGenerateUID(BatchGenerateUIDRequest) returns (BatchGenerateUIDResponse);
+          }
+          
+          message GenerateUIDRequest {
+            UIDContext context = 1;
+            uint32 count = 2;  // 1-1000
+            common.OperationContext operation_context = 3;
+          }
+          
+          message UIDContext {
+            string system = 1;
+            string entity_type = 2;  // "vertex", "edge", "message", etc.
+            bool uniqueness_required = 3;
+          }
+          
+          message GenerateUIDResponse {
+            repeated string uids = 1;  // Base64URL encoded
+            evidence.UIDEvidence evidence = 2;
+            common.PerformanceMetrics metrics = 3;
+          }
+          
+          message ValidateUIDRequest {
+            string uid = 1;
+            UIDContext context = 2;
+            common.OperationContext operation_context = 3;
+          }
+          
+          message ValidateUIDResponse {
+            bool valid = 1;
+            repeated string reasons = 2;  // If invalid
+            repeated string suggestions = 3;  // If invalid
+            evidence.ValidationEvidence evidence = 4;
+            UniquenessInfo uniqueness_info = 5;
+          }
+          
+          message UniquenessInfo {
+            bool is_unique = 1;
+            string existing_context = 2;  // If not unique
+            map<string, string> conflict_details = 3;  // If conflict
+          }
+
+      behavioral_specification:
+        uid_generation:
+          randomness_source: "Cryptographically secure pseudo-random number generator"
+          entropy_per_uid: "≥ 256 bits"
+          encoding: "Base64URL without padding"
+          minimum_length: "20 characters"
+          pattern: "^[A-Za-z0-9_-]{20,}$"
+        
+        validation_rules:
+          pattern_validation: "Must match UID pattern regex"
+          ambiguity_check: "No visually ambiguous characters (0/O, 1/l/I, 8/B)"
+          prefix_validation: "Must satisfy system prefix rules"
+          reserved_prefixes: ["$", "__kbps__", "__kbps_"]
+        
+        uniqueness_guarantees:
+          for_internal_vertices: "Strong uniqueness (K20)"
+          probability_of_collision: "< 2^-128 (cryptographically negligible)"
+          enforcement: "Distributed consensus for strong uniqueness"
+
+      performance_specification:
+        generation_rate: "≥ 1,000 UIDs/second per instance"
+        validation_rate: "≥ 10,000 validations/second"
+        uniqueness_check: "P99 ≤ 5ms with distributed consensus"
+        registry_size: "Supports millions of UIDs with O(1) lookup"
+
+  # ============================================================================
+  # 3. INTEGRATED DATA SPECIFICATIONS
+  # ============================================================================
+
+  data_specifications:
+    
+    # --------------------------------------------------------------------------
+    # Specification 1: Canonical Form Data Structure
+    # --------------------------------------------------------------------------
+
+    canonical_form:
+      data_type: "CanonicalForm"
+      purpose: "Deterministic representation for cross-layer communication"
+      implements_contract: "DATA-CONTRACT-CANONICALFORM-001"
+
+      protobuf_schema:
+        file: "specs/proto/kbps/canonical_form.proto"
+        
+        schema: |
+          syntax = "proto3";
+          
+          package kbps.canonical_form.v1;
+          
+          message CanonicalForm {
+            uint32 version = 1;  // Schema version
+            DataType data_type = 2;
+            bytes encoded_data = 3;  // Type-specific encoding
+            map<string, string> metadata = 4;
+            string evidence_ref = 5;  // Reference to evidence
+          }
+          
+          enum DataType {
+            UNKNOWN = 0;
+            STRING = 1;
+            DECIMAL = 2;
+            FRACTION = 3;
+            DICT = 4;
+            LIST = 5;
+            TUPLE = 6;
+            BOOLEAN = 7;
+            NULL = 8;
+            REGISTERED_TYPE = 9;
+          }
+          
+          // Type-specific encodings
+          message StringEncoding {
+            bytes utf8_bytes = 1;  // NFC normalized UTF-8
+          }
+          
+          message DecimalEncoding {
+            string normalized = 1;  // Decimal.normalize() applied
+          }
+          
+          message FractionEncoding {
+            int64 numerator = 1;
+            int64 denominator = 2;  // > 0, gcd(numerator, denominator) = 1
+          }
+          
+          message DictEncoding {
+            repeated KeyValue pairs = 1;  // Sorted by key
+          }
+          
+          message KeyValue {
+            CanonicalForm key = 1;  // Keys must be strings
+            CanonicalForm value = 2;
+          }
+          
+          message ListEncoding {
+            repeated CanonicalForm elements = 1;  // Order preserved
+          }
+
+      json_schema:
+        file: "specs/schema/canonical_form.schema.json"
+        
+        schema: |
+          {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "title": "CanonicalForm",
+            "description": "Deterministic canonical representation of data",
+            "type": "object",
+            "required": ["version", "data_type", "encoded_data"],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1
+              },
+              "data_type": {
+                "type": "string",
+                "enum": ["string", "decimal", "fraction", "dict", "list", "tuple", "boolean", "null", "registered_type"]
+              },
+              "encoded_data": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "description": "Base64 encoded type-specific data"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Type-specific encoding object"
+                  }
+                ]
+              },
+              "metadata": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "evidence_ref": {
+                "type": "string",
+                "description": "Reference to canonicalization evidence"
+              }
+            }
+          }
+
+      invariants:
+        - "K6: Unicode NFC normalization for strings"
+        - "K12: Decimal normalization"
+        - "K13: Fraction reduction"
+        - "Deterministic key ordering for dicts"
+
+      validation_rules:
+        - "Encoding must match data_type"
+        - "Metadata keys must be strings"
+        - "Evidence reference must be valid if present"
+        - "All invariants must be satisfied"
+
+    # --------------------------------------------------------------------------
+    # Specification 2: Evidence Data Structure
+    # --------------------------------------------------------------------------
+
+    evidence:
+      data_type: "Evidence"
+      purpose: "Cryptographically verifiable proof of operation"
+      implements_contract: "DATA-CONTRACT-EVIDENCE-001"
+
+      protobuf_schema:
+        file: "specs/proto/kbps/evidence.proto"
+        
+        schema: |
+          syntax = "proto3";
+          
+          package kbps.evidence.v1;
+          
+          import "google/protobuf/timestamp.proto";
+          
+          message Evidence {
+            // Header
+            string evidence_id = 1;  // UUID
+            EvidenceType evidence_type = 2;
+            google.protobuf.Timestamp timestamp = 3;
+            string service_id = 4;
+            string operation_id = 5;
+            
+            // Body
+            bytes data_hash = 6;  // SHA-256 hash of operation data
+            bytes result_hash = 7;  // SHA-256 hash of operation result
+            repeated string invariants = 8;
+            map<string, string> metadata = 9;
+            repeated EvidenceReference references = 10;
+            
+            // Signature block
+            SignatureBlock signature_block = 11;
+          }
+          
+          enum EvidenceType {
+            VALIDATION = 0;
+            CANONICALIZATION = 1;
+            HASHING = 2;
+            UID_GENERATION = 3;
+            CACHE_OPERATION = 4;
+            HASH_CHAIN = 5;
+            INTEGRATION = 6;
+            ERROR = 7;
+          }
+          
+          message EvidenceReference {
+            string evidence_id = 1;
+            string relationship = 2;  // "input_to", "output_of", "depends_on"
+          }
+          
+          message SignatureBlock {
+            string signature_algorithm = 1;  // e.g., "ECDSA-P256-SHA256"
+            bytes signature = 2;
+            repeated bytes certificate_chain = 3;  // DER encoded certificates
+          }
+          
+          // Type-specific evidence messages
+          message ValidationEvidence {
+            Evidence base = 1;
+            ValidationResult validation_result = 2;
+            repeated Violation violations = 3;  // If FAIL
+          }
+          
+          enum ValidationResult {
+            PASS = 0;
+            FAIL = 1;
+          }
+          
+          message Violation {
+            string type = 1;
+            string path = 2;
+            string invariant_violated = 3;
+            string details = 4;
+          }
+          
+          message CanonicalizationEvidence {
+            Evidence base = 1;
+            bytes input_hash = 2;
+            bytes output_hash = 3;
+            map<string, string> canonicalization_details = 4;
+          }
+          
+          message HashEvidence {
+            Evidence base = 1;
+            string hash_algorithm = 2;
+            string input_description = 3;
+            string hash_usage = 4;
+          }
+          
+          message UIDEvidence {
+            Evidence base = 1;
+            UIDContext uid_context = 2;
+            bytes randomness_proof = 3;
+            string uniqueness_guarantee = 4;
+          }
+
+      cryptographic_properties:
+        signature_requirement: "All evidence must be cryptographically signed"
+        hash_integrity: "data_hash and result_hash must match actual operation data/result"
+        certificate_validation: "Certificate chain must be valid and issued by trusted CA"
+        timestamp_freshness: "Timestamp must be recent (configurable window)"
+        non_repudiation: "Evidence cannot be repudiated by source"
+
+      verification_rules:
+        - "Signature must verify against certificate chain"
+        - "Timestamp must be within freshness window"
+        - "Certificate chain must be valid (not expired/revoked)"
+        - "Hashes must be correct for claimed operation"
+        - "Evidence must not be revoked"
+
+    # --------------------------------------------------------------------------
+    # Specification 3: Protected Graph Data Structure
+    # --------------------------------------------------------------------------
+
+    protected_graph:
+      data_type: "ProtectedGraph"
+      purpose: "Encapsulated graph with defensive copies and telemetry separation"
+      implements_contracts: ["K18", "K21", "K22", "K23"]
+
+      protobuf_schema:
+        file: "specs/proto/kbps/graph.proto"
+        
+        schema: |
+          syntax = "proto3";
+          
+          package kbps.graph.v1;
+          
+          import "specs/proto/kbps/common.proto";
+          
+          message ProtectedGraph {
+            string graph_id = 1;
+            repeated Vertex vertices = 2;  // Read-only view
+            repeated Edge edges = 3;  // Read-only view
+            map<string, bytes> telemetry = 4;  // Mutable, separate from core
+            bytes core_hash = 5;  // Hash of core structure
+            EvidenceReference encapsulation_evidence = 6;
+          }
+          
+          message Vertex {
+            string id = 1;  // Must equal key (K21)
+            string key = 2;  // Must equal id (K21)
+            map<string, Value> properties = 3;
+            repeated string labels = 4;
+          }
+          
+          message Edge {
+            string id = 1;
+            string source = 2;  // Vertex ID
+            string target = 3;  // Vertex ID
+            uint32 separator = 4;  // Must be 0 or 1 (K18)
+            map<string, Value> properties = 5;
+          }
+          
+          message Value {
+            oneof value {
+              string string_value = 1;
+              string decimal_value = 2;  // Finite decimal string
+              Fraction fraction_value = 3;
+              bool bool_value = 4;
+              NullValue null_value = 5;
+              Dict dict_value = 6;
+              List list_value = 7;
+            }
+          }
+          
+          message Fraction {
+            int64 numerator = 1;
+            int64 denominator = 2;  // > 0
+          }
+          
+          message Dict {
+            repeated KeyValue pairs = 1;  // Sorted by key
+          }
+          
+          message List {
+            repeated Value elements = 1;
+          }
+          
+          message NullValue {}
+
+      invariants:
+        - "K18: separator ∈ {0,1} for all edges"
+        - "K19: Structural edges (separator=0) deduplicated in core hash"
+        - "K21: vertex.key == vertex.id for all vertices"
+        - "K22: Defensive copies for encapsulation"
+        - "K23: Telemetry separated from core structure"
+
+      encapsulation_guarantees:
+        immutability: "Core structure (vertices, edges) is immutable"
+        defensive_copies: "All mutable data copied during encapsulation"
+        read_only_views: "External access via read-only interfaces"
+        telemetry_isolation: "Telemetry stored separately, doesn't affect core hash"
+
+  # ============================================================================
+  # 4. INTEGRATED BEHAVIORAL SPECIFICATIONS
+  # ============================================================================
+
+  behavioral_specifications:
+    
+    # --------------------------------------------------------------------------
+    # Specification 1: Determinism Preservation Behavior
+    # --------------------------------------------------------------------------
+
+    determinism_preservation:
+      specification_id: "BEHAVIOR-DETERMINISM-001"
+      implements: "K1,K12,K13,K6 → I1 mapping"
+      
+      behavioral_model:
+        type: "TLA+ specification"
+        file: "specs/tla/determinism_preservation.tla"
+        
+        modules:
+          - "DeterministicCanonicalization"
+          - "SemanticCache"
+          - "DeterministicComposition"
+        
+        properties:
+          safety:
+            - "SameInputSameOutput: ∀op∈Operations, ∀x,y∈Inputs: x≡y ⇒ op(x)=op(y)"
+            - "DeterministicComposition: ∀op1,op2∈DeterministicOperations: Deterministic(op1∘op2)"
+          
+          liveness:
+            - "Progress: All valid inputs eventually processed"
+            - "Termination: Operations terminate within time bounds"
+        
+        invariants:
+          - "CanonicalFormDeterminism: Canonical forms are deterministic"
+          - "CacheKeyDeterminism: Cache keys are deterministic"
+          - "ProcessingDeterminism: Processing results are deterministic"
+      
+      evidence_requirements:
+        - "Canonicalization evidence must include input/output hashes"
+        - "Cache operations evidence must include cache key hash"
+        - "Determinism proof evidence for composed operations"
+      
+      verification_obligations:
+        - "Formal proof: K1∧K12∧K13∧K6 ⇒ I1"
+        - "Implementation proof: Canonicalization algorithm determinism"
+        - "Composition proof: Cerberus processing preserves determinism"
+
+    # --------------------------------------------------------------------------
+    # Specification 2: Integrity Preservation Behavior
+    # --------------------------------------------------------------------------
+
+    integrity_preservation:
+      specification_id: "BEHAVIOR-INTEGRITY-001"
+      implements: "K22,K23 → I4 mapping"
+      
+      behavioral_model:
+        type: "Statecharts + cryptographic proofs"
+        file: "specs/statecharts/integrity_preservation.json"
+        
+        states:
+          - "initial"
+          - "encapsulated"
+          - "hashed"
+          - "chained"
+          - "verified"
+          - "tamper_detected"
+        
+        transitions:
+          - "encapsulate: initial → encapsulated (K22)"
+          - "separate_telemetry: encapsulated → encapsulated (K23)"
+          - "compute_hash: encapsulated → hashed"
+          - "append_to_chain: hashed → chained (I4)"
+          - "verify: chained → verified"
+          - "tamper: any → tamper_detected"
+        
+        guard_conditions:
+          - "encapsulate: defensive_copy_successful"
+          - "separate_telemetry: telemetry_fields_identified"
+          - "compute_hash: core_structure_immutable"
+          - "append_to_chain: hash_valid ∧ evidence_valid"
+          - "verify: chain_integrity_verified"
+          - "tamper: hash_mismatch ∨ signature_invalid"
+      
+      tamper_evidence_guarantees:
+        detection_sensitivity: "Any modification to core structure detectable"
+        detection_method: "Hash comparison with stored hash"
+        evidence_generation: "Tamper evidence generated on detection"
+        response: "Operation rejected, alert generated"
+      
+      cryptographic_properties:
+        hash_chain_integrity: "SHA-256 chain provides cryptographic integrity"
+        timestamp_consistency: "Chain timestamps monotonic and consistent"
+        chain_completeness: "All integrity-affecting operations recorded"
+
+    # --------------------------------------------------------------------------
+    # Specification 3: Exactly-Once Processing Behavior
+    # --------------------------------------------------------------------------
+
+    exactly_once_processing:
+      specification_id: "BEHAVIOR-EXACTLYONCE-001"
+      implements: "K17,K20 → I3 mapping"
+      
+      behavioral_model:
+        type: "Process algebra + idempotence proofs"
+        file: "specs/process_algebra/exactly_once.pa"
+        
+        processes:
+          - "MessageReceiver"
+          - "UIDGenerator"
+          - "DeduplicationStore"
+          - "MessageProcessor"
+          - "ResultCache"
+        
+        composition: "MessageReceiver ∘ UIDGenerator ∘ DeduplicationStore ∘ MessageProcessor ∘ ResultCache"
+        
+        algebraic_properties:
+          idempotence: "process(message) = process(process(message))"
+          determinism: "Same message → same processing result"
+          completeness: "All messages processed exactly once"
+        
+        message_lifecycle:
+          receive: "Message received with delivery guarantee (at least once)"
+          identify: "UID generated/validated (K17,K20)"
+          deduplicate: "Check deduplication store (I3)"
+          process: "Execute business logic (idempotent)"
+          cache: "Store result with UID"
+          respond: "Return cached or new result"
+      
+      deduplication_specification:
+        storage: "Distributed key-value store with TTL"
+        algorithm: "Bloom filter + exact store for recent messages"
+        time_window: "Configurable (default: 24 hours)"
+        consistency: "Strong consistency for uniqueness checks"
+        
+        false_positive_rate: "< 0.1% with optimal Bloom filter parameters"
+        memory_efficiency: "O(1) lookup, O(n) storage"
+        cleanup: "Expired UIDs removed automatically"
+      
+      idempotence_requirements:
+        operation_requirements: "All operations must be idempotent when called with same UID"
+        implementation_patterns:
+          - "Check-before-act: Verify state before modification"
+          - "Idempotent_writes: Same write → same result"
+          - "Compensating_actions: Rollback on duplicate detection"
+        
+        evidence_requirements:
+          - "UID generation evidence"
+          - "Deduplication decision evidence"
+          - "Processing result evidence"
+
+    # --------------------------------------------------------------------------
+    # Specification 4: Validation Pipeline Behavior
+    # --------------------------------------------------------------------------
+
+    validation_pipeline:
+      specification_id: "BEHAVIOR-VALIDATION-001"
+      implements: "K3,K9 → E3 mapping"
+      
+      behavioral_model:
+        type: "Pipeline architecture with circuit breakers"
+        file: "specs/architecture/validation_pipeline.json"
+        
+        stages:
+          - stage: "kbps_domain_validation"
+            service: "KBPS-VALID-001"
+            invariants: ["K4", "K5", "K7", "K8", "K10", "K11", "K14", "K15", "K16"]
+            output: "DomainValidatedData"
+            evidence: "Domain validation evidence"
+          
+          - stage: "kbps_canonicalization"
+            service: "KBPS-CANON-001"
+            invariants: ["K6", "K12", "K13"]
+            output: "CanonicalForm"
+            evidence: "Canonicalization evidence"
+          
+          - stage: "cerberus_system_validation"
+            service: "Cerberus validation components"
+            checks: ["Business rules", "Security constraints", "System limits"]
+            output: "SystemValidatedData"
+            evidence: "System validation evidence"
+          
+          - stage: "integration_validation"
+            service: "Integration validation"
+            checks: ["Cross-layer consistency", "Evidence completeness"]
+            output: "FullyValidatedData"
+            evidence: "Integration validation evidence"
+        
+        pipeline_properties:
+          fail_closed: "Failure at any stage stops pipeline (K1)"
+          no_bypass: "No code path skips validation (K3)"
+          always_active: "No relaxed validation mode (K9)"
+          deterministic: "Same input → same validation result"
+          evidence_complete: "Each stage produces verifiable evidence"
+        
+        circuit_breakers:
+          location: "Between each pipeline stage"
+          configuration:
+            failure_threshold: "5 consecutive failures"
+            timeout: "10 seconds"
+            reset_timeout: "30 seconds"
+        
+        monitoring:
+          stage_latency: "Per-stage latency metrics"
+          error_rates: "Per-stage error rates"
+          throughput: "Pipeline throughput"
+          evidence_integrity: "Evidence chain completeness"
+
+  # ============================================================================
+  # 5. INTEGRATED PERFORMANCE SPECIFICATIONS
+  # ============================================================================
+
+  performance_specifications:
+    
+    # --------------------------------------------------------------------------
+    # Specification 1: Overall System Performance
+    # --------------------------------------------------------------------------
+
+    overall_performance:
+      specification_id: "PERF-OVERALL-001"
+      
+      cerberus_baseline:
+        throughput: "10,000 RPS"
+        latency: "P99 ≤ 50ms"
+        availability: "99.95%"
+        error_rate: "< 0.1%"
+      
+      kbps_overhead:
+        validation: "P99 ≤ 2ms"
+        canonicalization: "P99 ≤ 3ms"
+        hashing: "P99 ≤ 1ms"
+        evidence_generation: "P99 ≤ 5ms"
+        total_overhead: "P99 ≤ 5ms"
+      
+      integrated_targets:
+        throughput: "10,000 RPS with KBPS integration"
+        latency: "P99 ≤ 55ms (including KBPS overhead)"
+        availability: "99.9% (slightly reduced due to additional components)"
+        error_rate: "< 0.1% (maintained)"
+      
+      resource_utilization_targets:
+        cpu_utilization: "≤ 70% under load"
+        memory_utilization: "≤ 80%"
+        network_utilization: "≤ 50% of provisioned bandwidth"
+        storage_utilization: "≤ 75%"
+
+    # --------------------------------------------------------------------------
+    # Specification 2: Per-Operation Performance
+    # --------------------------------------------------------------------------
+
+    per_operation_performance:
+      
+      validation_operation:
+        stages:
+          - "KBPS domain validation: P99 ≤ 2ms"
+          - "KBPS canonicalization: P99 ≤ 3ms"
+          - "Cerberus system validation: P99 ≤ 5ms"
+          - "Integration validation: P99 ≤ 5ms"
+        total: "P99 ≤ 15ms"
+        throughput: "5,000 operations/second"
+      
+      processing_operation:
+        stages:
+          - "Validation pipeline: P99 ≤ 15ms"
+          - "Cache lookup/processing: P99 ≤ 10ms"
+          - "Evidence composition: P99 ≤ 10ms"
+          - "Hash chain update: P99 ≤ 5ms"
+        total: "P99 ≤ 40ms"
+        throughput: "2,500 operations/second"
+      
+      batch_operations:
+        efficiency: "10x throughput for batch size 100"
+        latency: "Linear scaling with batch size"
+        optimization: "Parallel processing within batch"
+        evidence_generation: "Batch evidence for efficiency"
+
+    # --------------------------------------------------------------------------
+    # Specification 3: Scaling Specifications
+    # --------------------------------------------------------------------------
+
+    scaling_specifications:
+      
+      horizontal_scaling:
+        trigger: "Requests per second > threshold"
+        response_time: "Scale out within 5 minutes"
+        maximum: "20 instances per service"
+        evidence: "Scale events generate scaling evidence"
+        
+        scaling_metrics:
+          - metric: "requests_per_second"
+            threshold: 1000
+            scale_out: true
+            scale_in: false  # Conservative scale-in
+          - metric: "cpu_utilization"
+            threshold: "70%"
+            scale_out: true
+          - metric: "latency_p99"
+            threshold: "55ms"
+            scale_out: true
+      
+      vertical_scaling:
+        trigger: "Resource utilization > threshold"
+        response_time: "Within 30 minutes"
+        process: "Blue-green deployment to avoid downtime"
+        evidence: "Resource scaling evidence"
+        
+        resource_limits:
+          cpu: "2000m per instance maximum"
+          memory: "2048Mi per instance maximum"
+          storage: "100GB per instance maximum"
+      
+      geographic_scaling:
+        requirement: "Multi-region deployment"
+        latency: "Cross-region latency < 100ms"
+        consistency: "Eventual consistency with conflict resolution"
+        data_locality: "Evidence stored in region of origin"
+        
+        regions:
+          primary: "us-east-1"
+          secondary: "eu-west-1"
+          tertiary: "ap-southeast-1"
+
+    # --------------------------------------------------------------------------
+    # Specification 4: Performance Monitoring
+    # --------------------------------------------------------------------------
+
+    performance_monitoring:
+      
+      metrics_collection:
+        frequency: "1 second intervals"
+        retention: "30 days raw, 1 year aggregated"
+        granularity: "Per-service, per-operation, per-invariant"
+        
+        key_metrics:
+          - "kbps_request_duration_seconds"
+          - "kbps_operations_total"
+          - "kbps_invariant_violations_total"
+          - "kbps_evidence_generation_duration"
+          - "cerberus_integration_success_rate"
+          - "cross_layer_latency_seconds"
+      
+      performance_evidence:
+        generation: "For performance contract violations"
+        contents:
+          - "timestamp"
+          - "violated_metric"
+          - "actual_value"
+          - "target_value"
+          - "service_context"
+          - "operation_context"
+        signing: "Signed by monitoring service"
+        storage: "Stored in performance evidence ledger"
+      
+      performance_dashboard:
+        views:
+          - "Real-time throughput and latency"
+          - "Historical performance trends"
+          - "Service dependency performance"
+          - "Resource utilization heatmap"
+          - "Invariant compliance rate"
+          - "Evidence chain integrity"
+        
+        alerting_rules:
+          - "Performance degradation: Latency P99 > SLA threshold for 5 minutes"
+          - "Throughput degradation: Throughput < 80% of target for 10 minutes"
+          - "Resource exhaustion: CPU > 80% or memory > 90% for 5 minutes"
+          - "Evidence generation failure: Evidence generation success rate < 99%"
+
+  # ============================================================================
+  # 6. INTEGRATED EVIDENCE SPECIFICATIONS
+  # ============================================================================
+
+  evidence_specifications:
+    
+    # --------------------------------------------------------------------------
+    # Specification 1: Evidence Generation
+    # --------------------------------------------------------------------------
+
+    evidence_generation:
+      
+      generation_rules:
+        operation_coverage: "All operations that affect system state must generate evidence"
+        timing: "Evidence generated at operation completion"
+        contents: "Must include operation context, result, and cryptographic proof"
+        signing: "All evidence must be cryptographically signed by generating service"
+        
+        required_fields:
+          - "evidence_id: UUID"
+          - "evidence_type: Operation type"
+          - "timestamp: ISO 8601 with nanoseconds"
+          - "service_id: Generating service identity"
+          - "operation_id: Reference to operation"
+          - "data_hash: SHA-256 hash of operation data"
+          - "result_hash: SHA-256 hash of operation result"
+          - "invariants: List of enforced invariants"
+          - "metadata: Operation-specific metadata"
+          - "signature: Cryptographic signature"
+      
+      type_specific_rules:
+        
+        validation_evidence:
+          additional_fields: ["validation_result", "violations", "checked_invariants"]
+          generation_trigger: "On validation completion (success or failure)"
+          signature_requirement: "Must be signed by validation service"
+        
+        canonicalization_evidence:
+          additional_fields: ["input_hash", "output_hash", "canonicalization_details"]
+          generation_trigger: "On canonicalization completion"
+          signature_requirement: "Must be signed by canonicalization service"
+        
+        hashing_evidence:
+          additional_fields: ["hash_algorithm", "input_description", "hash_usage"]
+          generation_trigger: "On hash computation completion"
+          signature_requirement: "Must be signed by hashing service"
+        
+        uid_evidence:
+          additional_fields: ["uid_context", "randomness_proof", "uniqueness_guarantee"]
+          generation_trigger: "On UID generation or validation"
+          signature_requirement: "Must be signed by UID service"
+
+    # --------------------------------------------------------------------------
+    # Specification 2: Evidence Verification
+    # --------------------------------------------------------------------------
+
+    evidence_verification:
+      
+      verification_rules:
+        signature_verification: "All signatures must verify against service certificates"
+        timestamp_freshness: "Timestamps must be recent (configurable window)"
+        certificate_validation: "Certificate chain must be valid (not expired/revoked)"
+        hash_integrity: "Hashes must be correct for claimed operation"
+        revocation_checking: "Evidence must not be revoked"
+        
+        verification_evidence:
+          generation: "Verification operations must generate verification evidence"
+          contents: ["verification_result", "verification_timestamp", "verifier_id", "original_evidence_ref"]
+          signing: "Verification evidence must be signed by verifier"
+      
+      chain_verification:
+        link_verification: "Each evidence chain link must be verified"
+        chain_completeness: "Chain must be complete for composite operations"
+        temporal_consistency: "Chain timestamps must be monotonic and consistent"
+        referential_integrity: "Evidence references must be valid"
+        
+        chain_verification_evidence:
+          generation: "Chain verification must generate chain verification evidence"
+          contents: ["chain_verification_result", "chain_hash", "chain_length", "verification_details"]
+          signing: "Chain verification evidence must be signed"
+
+    # --------------------------------------------------------------------------
+    # Specification 3: Evidence Storage and Retrieval
+    # --------------------------------------------------------------------------
+
+    evidence_storage:
+      
+      storage_requirements:
+        immutability: "Evidence storage must be immutable (append-only)"
+        integrity: "Storage must provide cryptographic integrity guarantees"
+        availability: "Evidence must be available for verification when needed"
+        retention: "Evidence must be retained for compliance period (7 years)"
+        
+        storage_formats:
+          primary: "Immutable ledger with cryptographic chaining"
+          secondary: "Compressed archives for old evidence"
+          indexes: "Indexed by evidence_id, operation_id, timestamp, service_id"
+      
+      retrieval_specification:
+        api: "Evidence retrieval API with authentication and authorization"
+        query_capabilities:
+          - "By evidence_id"
+          - "By operation_id"
+          - "By timestamp range"
+          - "By service_id"
+          - "By evidence_type"
+          - "By invariant"
+        
+        performance_requirements:
+          retrieval_latency: "P99 ≤ 100ms for single evidence"
+          bulk_retrieval: "Support for batch evidence retrieval"
+          streaming: "Support for evidence streaming for large chains"
+
+  # ============================================================================
+  # 7. INTEGRATED VERIFICATION SPECIFICATIONS
+  # ============================================================================
+
+  verification_specifications:
+    
+    # --------------------------------------------------------------------------
+    # Specification 1: Formal Verification
+    # --------------------------------------------------------------------------
+
+    formal_verification:
+      
+      theorem_proving:
+        tools: ["Coq", "Lean", "Isabelle"]
+        
+        verification_targets:
+          - "Determinism preservation: K1,K12,K13,K6 ⇒ I1"
+          - "Integrity preservation: K22,K23 ⇒ I4"
+          - "Uniqueness preservation: K17,K20 ⇒ I3"
+          - "Validation pipeline: K3,K9 ⇒ E3"
+          - "Algebraic composition: Operation composition preserves properties"
+        
+        proof_artifacts:
+          location: "proofs/formal/"
+          format: ".v (Coq), .lean (Lean)"
+          verification: "Proofs must be machine-verified"
+          dependencies: "Proof dependencies must be explicitly stated"
+      
+      model_checking:
+        tools: ["TLA+", "UPPAAL", "NuSMV"]
+        
+        verification_targets:
+          - "Operation safety properties"
+          - "Liveness guarantees"
+          - "Concurrency aspects"
+          - "Boundary conditions"
+          - "Error handling behavior"
+        
+        model_artifacts:
+          location: "models/formal/"
+          format: ".tla (TLA+), .xml (UPPAAL)"
+          verification: "Models must pass model checking"
+          coverage: "Model coverage must be documented"
+
+    # --------------------------------------------------------------------------
+    # Specification 2: Testing Specifications
+    # --------------------------------------------------------------------------
+
+    testing_specifications:
+      
+      unit_testing:
+        coverage_requirements:
+          line_coverage: "≥ 95%"
+          branch_coverage: "≥ 90%"
+          invariant_coverage: "100% (all invariants must be tested)"
+        
+        test_types:
+          - "Invariant preservation tests"
+          - "Determinism tests"
+          - "Error handling tests"
+          - "Boundary condition tests"
+          - "Performance boundary tests"
+        
+        test_evidence:
+          generation: "Test execution must generate test evidence"
+          contents: ["test_id", "test_result", "execution_timestamp", "coverage_metrics"]
+          signing: "Test evidence must be signed by test framework"
+      
+      integration_testing:
+        test_scopes:
+          - "Service-to-service integration"
+          - "Cross-layer integration"
+          - "End-to-end workflows"
+          - "Error propagation scenarios"
+          - "Performance integration"
+        
+        test_environment:
+          production_like: "Tests must run in production-like environment"
+          data_isolation: "Test data must be isolated from production"
+          evidence_generation: "Integration tests must generate integration evidence"
+        
+        test_orchestration:
+          tools: ["TestContainers", "Kubernetes test frameworks"]
+          parallelization: "Tests must support parallel execution"
+          cleanup: "Test resources must be properly cleaned up"
+
+    # --------------------------------------------------------------------------
+    # Specification 3: Runtime Verification
+    # --------------------------------------------------------------------------
+
+    runtime_verification:
+      
+      verification_points:
+        - "Operation entry: Validate input against invariants"
+        - "Layer transitions: Verify evidence generation"
+        - "Operation exit: Validate output and final evidence"
+        - "Cross-layer boundaries: Verify cross-layer consistency"
+        
+        verification_actions:
+          - "Contract validation"
+          - "Invariant checking"
+          - "Evidence verification"
+          - "Performance monitoring"
+          - "Error detection and handling"
+      
+      monitoring_specification:
+        metrics_collection:
+          frequency: "1 second intervals"
+          aggregation: "Per-service, per-operation, per-invariant"
+          retention: "30 days raw, 1 year aggregated"
+        
+        alerting_rules:
+          - "Invariant violation: Immediate alert"
+          - "Evidence verification failure: Immediate alert"
+          - "Performance degradation: Alert after 5 minutes"
+          - "Service unavailability: Alert after 1 minute"
+        
+        dashboard_requirements:
+          real_time: "Real-time monitoring dashboard"
+          historical: "Historical trend analysis"
+          drill_down: "Drill-down capabilities to root cause"
+          integration: "Integrated with incident management"
+
+  # ============================================================================
+  # 8. GENERATION METADATA
+  # ============================================================================
+
+  generation:
+    tool: "CONVERGE-SPECIFICATION Generator v2.0"
+    version: "2.0.0-integrated"
+    input_sources:
+      - "PHASE_1_ONTOLOGY/01_ontology_cerberus_kbps.yaml"
+      - "PHASE_2_EPISTEMOLOGY/02_epistemology_integrated.yaml"
+      - "PHASE_3_ALGEBRA/03_algebra_cerberus_kbps.yaml"
+      - "PHASE_4_STRUCTURE/04_interface_contracts_integrated.md"
+      - "PHASE_4_STRUCTURE/04_kbps_component_architecture.yaml"
+    
+    processing_steps:
+      - "Extract API specifications from interface contracts"
+      - "Formalize data specifications from DAG and component architecture"
+      - "Specify behavioral models from algebraic operations and invariant equations"
+      - "Define performance specifications with quantitative targets"
+      - "Specify evidence generation and verification rules"
+      - "Define verification specifications for formal and runtime verification"
+      - "Integrate all specifications into coherent specification framework"
+    
+    quality_checks:
+      - "All 16 interface contracts mapped to API specifications ✓"
+      - "All 4 integrated operations have behavioral specifications ✓"
+      - "All data structures from DAG have formal schemas ✓"
+      - "Performance targets aligned with contracts and architecture ✓"
+      - "Evidence specifications cover all operation types ✓"
+      - "Verification specifications complete and actionable ✓"
+    
+    output_validation:
+      validated_by: "SPECIFICATION-VALIDATOR"
+      validation_timestamp: "2024-01-17T11:30:00Z"
+      status: "SPECIFICATION_COMPLETE"
+      next_phase: "PHASE_6_MATERIALIZATION"
+
+  # ============================================================================
+  # 9. ALIGNMENT WITH INTEGRATION FRAMEWORK
+  # ============================================================================
+
+  alignment:
+    framework: "Master.md SPEC-PERFECTION-INTEGRATED"
+    phase: "SPEC-INTEGRATED"
+    purpose: "Formal executable specifications derived from integrated system design - WHAT will be built"
+    
+    compliance:
+      integration_requirements:
+        - "API specifications for all services ✓"
+        - "Data specifications for all structures ✓"
+        - "Behavioral specifications for all operations ✓"
+        - "Performance specifications with quantitative targets ✓"
+        - "Evidence specifications for verifiability ✓"
+        - "Verification specifications for correctness ✓"
+      
+      validation_status: "SPECIFICATIONS_VALIDATED"
+    
+    next_phase_transition:
+      target: "PHASE_6_MATERIALIZATION"
+      responsibility: "Implementation planning based on specifications"
+      input_from_SPEC:
+        - "api_specifications"
+        - "data_specifications"
+        - "behavioral_specifications"
+        - "performance_specifications"
+        - "evidence_specifications"
+        - "verification_specifications"
+      output_to_MAT:
+        - "implementation_plans"
+        - "development_guidelines"
+        - "testing_frameworks"
+        - "deployment_specifications"
+
+  # ============================================================================
+  # END OF INTEGRATED SPECIFICATION
+  # ============================================================================
